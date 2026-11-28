@@ -11,11 +11,12 @@ class Config(BaseSettings):
 
     DB_URL: str
     JWT_SECRET: str = Field(min_length=32)
-    JWT_EXPIRE_MINUTES: int = 30
+    JWT_EXPIRE_MINUTES: int
     IA_LINK_CACHE_TTL_DAYS: int = 30
-    GOOGLE_CLIENT_ID: str = ""
-    GOOGLE_CLIENT_SECRET: str = ""
-    GOOGLE_REDIRECT_URI: str = ""
+    GOOGLE_CLIENT_ID: str
+    GOOGLE_CLIENT_SECRET: str
+    GOOGLE_REDIRECT_URI: str
+    TOTP_ENCRYPTION_KEY: str = Field(min_length=44, max_length=44)
 
 
 @lru_cache

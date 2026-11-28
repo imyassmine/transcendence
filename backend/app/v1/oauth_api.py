@@ -22,7 +22,7 @@ STATE_COOKIE = "oauth_state"
 STATE_COOKIE_PATH = "/api/v1/auth/oauth/google"
 
 
-oauth_router = APIRouter(prefix="/api/v1/auth/oauth", tags=["oauth"])
+oauth_router = APIRouter(prefix="/api/v1/auth/oauth")
 
 
 def _clear_state_cookie(response: Response) -> None:
@@ -38,17 +38,6 @@ def _clear_state_cookie(response: Response) -> None:
 @oauth_router.get("/google/login")
 async def google_login() -> RedirectResponse:
     config = get_config()
-    if not all(
-        [
-            config.GOOGLE_CLIENT_ID,
-            config.GOOGLE_CLIENT_SECRET,
-            config.GOOGLE_REDIRECT_URI,
-        ]
-    ):
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google OAuth not configured",
-        )
     state = secrets.token_urlsafe(32)
     params = {
         "client_id": config.GOOGLE_CLIENT_ID,
