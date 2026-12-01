@@ -3,7 +3,7 @@ from typing import Annotated
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, status
 from fastapi.responses import RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
@@ -22,33 +22,12 @@ STATE_COOKIE = "oauth_state"
 STATE_COOKIE_PATH = "/api/v1/auth/oauth/google"
 
 
-oauth_router = APIRouter(prefix="/api/v1/auth/oauth", tags=["oauth"])
-
-
-def _clear_state_cookie(response: Response) -> None:
-    response.delete_cookie(
-        key=STATE_COOKIE,
-        path=STATE_COOKIE_PATH,
-        httponly=True,
-        secure=True,
-        samesite="lax",
-    )
+oauth_router = APIRouter(prefix="/api/v1/auth/oauth")
 
 
 @oauth_router.get("/google/login")
 async def google_login() -> RedirectResponse:
     config = get_config()
-    if not all(
-        [
-            config.GOOGLE_CLIENT_ID,
-            config.GOOGLE_CLIENT_SECRET,
-            config.GOOGLE_REDIRECT_URI,
-        ]
-    ):
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google OAuth not configured",
-        )
     state = secrets.token_urlsafe(32)
     params = {
         "client_id": config.GOOGLE_CLIENT_ID,
@@ -149,5 +128,11 @@ async def google_callback(
     else:
         redirect = RedirectResponse("/", status_code=302)
         set_auth_cookie(redirect, create_access_token(user.id))
-    _clear_state_cookie(redirect)
+    redirect.delete_cookie(
+        key=STATE_COOKIE,
+        path=STATE_COOKIE_PATH,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+    )
     return redirect
