@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { Button } from '../components/ui/Button'
+import { GoogleButton } from '../components/ui/GoogleButton'
 import { TextField } from '../components/ui/TextField'
 import { authErrorKey, register } from '../utils/auth'
 import { cn } from '../utils/cn'
@@ -112,6 +113,8 @@ export function SignupPage() {
           />
         </p>
       </form>
+
+      <GoogleButton />
 
       <p className="mt-6 text-center text-xs text-muted">
         {t('auth.signup.hasAccount')}{' '}

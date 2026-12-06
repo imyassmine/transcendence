@@ -229,6 +229,8 @@
     "nodeLabel": "{{site}}, risk {{risk}}, {{status}}"
   },
   "auth": {
+    "or": "or",
+    "google": "Continue with Google",
     "login": {
       "title": "Log in",
       "submit": "Log in",
@@ -258,6 +260,7 @@
       "emailTaken": "An account already exists with this email.",
       "invalidInput": "Some fields are not valid.",
       "network": "Cannot reach the server. Check your connection.",
+      "oauthEmailExists": "An account already exists with this email. Log in with your password.",
       "unknown": "Something went wrong. Try again."
     },
     "rules": {

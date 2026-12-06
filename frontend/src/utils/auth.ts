@@ -4,6 +4,8 @@ import { api, ApiError } from './api'
 
 const AUTH = '/api/v1/auth'
 
+export const GOOGLE_LOGIN_URL = `${AUTH}/oauth/google/login`
+
 export type User = {
   id: string
   name: string

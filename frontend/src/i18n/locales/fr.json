@@ -229,6 +229,8 @@
     "nodeLabel": "{{site}}, risque {{risk}}, {{status}}"
   },
   "auth": {
+    "or": "ou",
+    "google": "Continuer avec Google",
     "login": {
       "title": "Connexion",
       "submit": "Se connecter",
@@ -258,6 +260,7 @@
       "emailTaken": "Un compte existe déjà avec cet email.",
       "invalidInput": "Certains champs ne sont pas valides.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+      "oauthEmailExists": "Un compte existe déjà avec cet email. Connectez-vous avec votre mot de passe.",
       "unknown": "Une erreur est survenue. Réessayez."
     },
     "rules": {
