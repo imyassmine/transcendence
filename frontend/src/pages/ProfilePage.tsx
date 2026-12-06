@@ -8,7 +8,7 @@ import { PageHeader, SectionTitle } from '../components/ui/PageHeader'
 import { TextField } from '../components/ui/TextField'
 import { ThemeToggle } from '../components/ui/ThemeToggle'
 import { ORGANISATIONS } from '../data/organisations'
-import { MOCK_USER } from '../data/user'
+import { useUser } from '../utils/auth'
 import { isValidEmail } from '../utils/validation'
 
 type AccountErrors = {
@@ -29,9 +29,10 @@ function downloadJson(filename: string, data: unknown) {
 export function ProfilePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const user = useUser()
 
-  const [name, setName] = useState(MOCK_USER.name)
-  const [email, setEmail] = useState(MOCK_USER.email)
+  const [name, setName] = useState(user.name)
+  const [email, setEmail] = useState(user.email)
   const [errors, setErrors] = useState<AccountErrors>({})
   const [saved, setSaved] = useState(false)
   const [confirmText, setConfirmText] = useState('')

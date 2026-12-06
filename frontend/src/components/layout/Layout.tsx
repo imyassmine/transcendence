@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
-import { logout as requestLogout } from '../../utils/auth'
+import { logout as requestLogout, useUser } from '../../utils/auth'
 import { cn } from '../../utils/cn'
 import { loadString, saveString } from '../../utils/storage'
 import { NAV_ITEMS } from './navigation'
@@ -12,6 +12,7 @@ export function Layout() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const searchRef = useRef<HTMLInputElement>(null)
+  const user = useUser()
 
   const [collapsed, setCollapsed] = useState(() => loadString('sidebar') === 'collapsed')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -93,7 +94,7 @@ export function Layout() {
         </div>
 
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 md:px-8 md:py-12">
-          <Outlet />
+          <Outlet context={user} />
         </main>
       </div>
     </div>

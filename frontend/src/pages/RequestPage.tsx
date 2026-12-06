@@ -7,7 +7,7 @@ import { SectionTitle } from '../components/ui/PageHeader'
 import { DeadlineBar, StatusTag } from '../components/ui/StatusTag'
 import { letterLanguage, mockLetter, type Letter } from '../data/letters'
 import { findOrganisation } from '../data/organisations'
-import { MOCK_USER } from '../data/user'
+import { useUser } from '../utils/auth'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -15,6 +15,7 @@ export function RequestPage() {
   const { t, i18n } = useTranslation()
   const { id = '' } = useParams()
   const org = findOrganisation(id)
+  const user = useUser()
 
   const [letter, setLetter] = useState<Letter | null>(null)
   const [copied, setCopied] = useState(false)
@@ -26,9 +27,9 @@ export function RequestPage() {
 
   useEffect(() => {
     if (!org) return
-    const timer = setTimeout(() => setLetter(mockLetter(org, MOCK_USER.name, MOCK_USER.email, lang)), 600)
+    const timer = setTimeout(() => setLetter(mockLetter(org, user.name, user.email, lang)), 600)
     return () => clearTimeout(timer)
-  }, [org, lang])
+  }, [org, lang, user])
 
   if (!org) return <NotFoundPage />
 

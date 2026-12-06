@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet } from 'react-router-dom'
 
 import { ApiError } from '../../utils/api'
-import { me } from '../../utils/auth'
+import { me, type User } from '../../utils/auth'
 import { Button } from '../ui/Button'
 
-type View = { status: 'loading' | 'signed-out' | 'error' | 'ready' }
+type View =
+  | { status: 'loading' | 'signed-out' | 'error' }
+  | { status: 'ready'; user: User }
 
 export function RequireAuth() {
   const { t } = useTranslation()
@@ -17,8 +19,8 @@ export function RequireAuth() {
     let current = true
 
     me()
-      .then(() => {
-        if (current) setView({ status: 'ready' })
+      .then((user) => {
+        if (current) setView({ status: 'ready', user })
       })
       .catch((error: unknown) => {
         if (!current) return
@@ -36,7 +38,7 @@ export function RequireAuth() {
     setAttempt((value) => value + 1)
   }
 
-  if (view.status === 'ready') return <Outlet />
+  if (view.status === 'ready') return <Outlet context={view.user} />
   if (view.status === 'signed-out') return <Navigate to="/welcome" replace />
 
   return (

@@ -1,3 +1,5 @@
+import { useOutletContext } from 'react-router-dom'
+
 import { api, ApiError } from './api'
 
 const AUTH = '/api/v1/auth'
@@ -18,6 +20,10 @@ export function me() {
 
 export function logout() {
   return api.post<void>(`${AUTH}/logout`, undefined)
+}
+
+export function useUser(): User {
+  return useOutletContext<User>()
 }
 
 export async function register(name: string, email: string, password: string) {
