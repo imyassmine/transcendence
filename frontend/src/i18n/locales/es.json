@@ -84,7 +84,9 @@
     "requests": "Solicitudes de supresión",
     "profile": "Perfil",
     "privacy": "Privacidad",
-    "terms": "Términos"
+    "terms": "Términos",
+    "unread_one": "{{count}} notificación sin leer",
+    "unread_other": "{{count}} notificaciones sin leer"
   },
   "theme": {
     "toLight": "Cambiar al tema claro",
@@ -148,7 +150,14 @@
     "start": "Iniciar la solicitud de supresión",
     "pendingText": "Solicitud enviada el {{sent}}. Plazo legal: {{deadline}}.",
     "viewRequest": "Ver la solicitud",
-    "erasedText": "Tus datos se borraron el {{date}}."
+    "erasedText": "Tus datos se borraron el {{date}}.",
+    "link": {
+      "title": "Enlace de eliminación",
+      "searching": "Buscando un enlace de eliminación…",
+      "verified": "verificado",
+      "none": "No se ha encontrado un enlace fiable. Usa la carta RGPD.",
+      "error": "La búsqueda no está disponible ahora. Inténtalo más tarde."
+    }
   },
   "requests": {
     "title": "Solicitudes de supresión",
@@ -203,7 +212,7 @@
   },
   "letter": {
     "title": "Solicitud de supresión RGPD",
-    "demo": "Carta de demostración: el generador de IA aún no está conectado.",
+    "demo": "Por ahora la IA solo redacta cartas en francés. Esta viene de la plantilla local.",
     "generating": "Redactando la carta…",
     "draft": "Carta",
     "to": "Para",
@@ -218,15 +227,17 @@
     "mail": "Abrir en mi correo",
     "markSent": "Marcar como enviada",
     "sent": "Enviada el {{date}}",
-    "deadline": "plazo legal: {{date}}"
+    "deadline": "plazo legal: {{date}}",
+    "writing": "La IA está redactando tu carta…",
+    "aiFallback": "La IA no está disponible ahora mismo: esta carta viene de la plantilla local."
   },
   "orbit": {
     "title": "Órbita",
-    "subtitle": "Tú estás en el centro. Cuanto más cerca está una organización, más riesgo. El anillo alrededor de un punto cuenta los 30 días del plazo legal.",
+    "subtitle": "Tú estás en el centro. Cuanto más cerca está una organización, más riesgo. El anillo alrededor de un punto cuenta los 30 días del plazo legal. Selecciona un sitio para ver el detalle.",
     "you": "Tú",
     "legendPending": "Solicitud enviada",
-    "list": "Todas las organizaciones",
-    "nodeLabel": "{{site}}, riesgo {{risk}}, {{status}}"
+    "nodeLabel": "{{site}}, riesgo {{risk}}, {{status}}",
+    "open": "Abrir el expediente"
   },
   "auth": {
     "or": "o",

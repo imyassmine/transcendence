@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
+import { api } from '../../utils/api'
 import { logout as requestLogout, useUser } from '../../utils/auth'
 import { cn } from '../../utils/cn'
 import { loadString, saveString } from '../../utils/storage'
@@ -11,15 +12,31 @@ import { Sidebar } from './Sidebar'
 export function Layout() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const searchRef = useRef<HTMLInputElement>(null)
   const user = useUser()
 
   const [collapsed, setCollapsed] = useState(() => loadString('sidebar') === 'collapsed')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
 
   useEffect(() => {
     saveString('sidebar', collapsed ? 'collapsed' : 'expanded')
   }, [collapsed])
+
+  useEffect(() => {
+    let current = true
+
+    api.get<{ unread_count: number }>('/api/v1/notifications/unread-count')
+      .then(({ unread_count }) => {
+        if (current) setUnreadCount(unread_count)
+      })
+      .catch(() => {})
+
+    return () => {
+      current = false
+    }
+  }, [pathname])
 
   const logout = useCallback(() => {
     requestLogout()
@@ -58,6 +75,7 @@ export function Layout() {
           collapsed={collapsed}
           searchRef={searchRef}
           onLogout={logout}
+          unreadCount={unreadCount}
           onToggleCollapse={() => setCollapsed((value) => !value)}
         />
       </aside>
@@ -74,6 +92,7 @@ export function Layout() {
               collapsed={false}
               searchRef={searchRef}
               onLogout={logout}
+              unreadCount={unreadCount}
               onClose={() => setMobileOpen(false)}
             />
           </aside>

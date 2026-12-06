@@ -84,7 +84,9 @@
     "requests": "Demandes d'effacement",
     "profile": "Profil",
     "privacy": "Confidentialité",
-    "terms": "Conditions"
+    "terms": "Conditions",
+    "unread_one": "{{count}} notification non lue",
+    "unread_other": "{{count}} notifications non lues"
   },
   "theme": {
     "toLight": "Passer au thème clair",
@@ -148,7 +150,14 @@
     "start": "Lancer la demande d'effacement",
     "pendingText": "Demande envoyée le {{sent}}. Délai légal : {{deadline}}.",
     "viewRequest": "Voir la demande",
-    "erasedText": "Vos données ont été effacées le {{date}}."
+    "erasedText": "Vos données ont été effacées le {{date}}.",
+    "link": {
+      "title": "Lien de suppression",
+      "searching": "Recherche d'un lien de suppression…",
+      "verified": "vérifié",
+      "none": "Aucun lien fiable trouvé. Utilisez plutôt la lettre RGPD.",
+      "error": "La recherche est indisponible pour le moment. Réessayez plus tard."
+    }
   },
   "requests": {
     "title": "Demandes d'effacement",
@@ -203,7 +212,7 @@
   },
   "letter": {
     "title": "Demande d'effacement RGPD",
-    "demo": "Lettre de démonstration : le générateur IA n'est pas encore branché.",
+    "demo": "L'IA rédige les lettres en français uniquement pour le moment. Celle-ci vient du modèle local.",
     "generating": "Rédaction de la lettre…",
     "draft": "Lettre",
     "to": "À",
@@ -218,15 +227,17 @@
     "mail": "Ouvrir dans ma messagerie",
     "markSent": "Marquer comme envoyée",
     "sent": "Envoyée le {{date}}",
-    "deadline": "délai légal : {{date}}"
+    "deadline": "délai légal : {{date}}",
+    "writing": "L'IA rédige votre lettre…",
+    "aiFallback": "L'IA est indisponible pour le moment : cette lettre vient du modèle local."
   },
   "orbit": {
     "title": "Orbite",
-    "subtitle": "Vous êtes au centre. Plus un organisme est proche, plus il est risqué. L'anneau autour d'un point compte les 30 jours du délai légal.",
+    "subtitle": "Vous êtes au centre. Plus un organisme est proche, plus il est risqué. L'anneau autour d'un point compte les 30 jours du délai légal. Sélectionnez un site pour voir le détail.",
     "you": "Vous",
     "legendPending": "Demande envoyée",
-    "list": "Tous les organismes",
-    "nodeLabel": "{{site}}, risque {{risk}}, {{status}}"
+    "nodeLabel": "{{site}}, risque {{risk}}, {{status}}",
+    "open": "Ouvrir le dossier"
   },
   "auth": {
     "or": "ou",

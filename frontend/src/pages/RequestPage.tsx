@@ -9,7 +9,17 @@ import { letterLanguage, mockLetter, type Letter } from '../data/letters'
 import { findOrganisation } from '../data/organisations'
 import { useUser } from '../utils/auth'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
+import { aiLetterRequest, streamLetter } from '../utils/ia'
 import { NotFoundPage } from './NotFoundPage'
+
+type LetterDraft = {
+  key: string
+  letter: Letter | null
+  streaming: boolean
+  aiFailed: boolean
+}
+
+const EMPTY_DRAFT: LetterDraft = { key: '', letter: null, streaming: false, aiFailed: false }
 
 export function RequestPage() {
   const { t, i18n } = useTranslation()
@@ -17,19 +27,51 @@ export function RequestPage() {
   const org = findOrganisation(id)
   const user = useUser()
 
-  const [letter, setLetter] = useState<Letter | null>(null)
+  const [draft, setDraft] = useState<LetterDraft>(EMPTY_DRAFT)
   const [copied, setCopied] = useState(false)
   const [sentAt, setSentAt] = useState<string | null>(
     org && org.state.kind !== 'todo' ? org.state.sentAt : null,
   )
 
   const lang = letterLanguage(i18n.resolvedLanguage)
+  const key = `${id}:${lang}:${user.id}`
+  const { letter, streaming, aiFailed } = draft.key === key ? draft : EMPTY_DRAFT
 
   useEffect(() => {
     if (!org) return
-    const timer = setTimeout(() => setLetter(mockLetter(org, user.name, user.email, lang)), 600)
-    return () => clearTimeout(timer)
-  }, [org, lang, user])
+
+    if (lang !== 'fr') {
+      const timer = setTimeout(() => {
+        setDraft({ key, letter: mockLetter(org, user.name, user.email, lang), streaming: false, aiFailed: false })
+      }, 600)
+      return () => clearTimeout(timer)
+    }
+
+    const controller = new AbortController()
+
+    streamLetter(
+      aiLetterRequest(org, user),
+      {
+        onMeta: (meta) => setDraft({
+          key,
+          letter: { ...meta, body: '', legal_refs: [], generated_by: 'llm', warnings: [] },
+          streaming: true,
+          aiFailed: false,
+        }),
+        onDelta: (text) => setDraft((current) => current.key === key && current.letter
+          ? { ...current, letter: { ...current.letter, body: current.letter.body + text } }
+          : current),
+      },
+      controller.signal,
+    )
+      .then((final) => setDraft({ key, letter: final, streaming: false, aiFailed: false }))
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setDraft({ key, letter: mockLetter(org, user.name, user.email, lang), streaming: false, aiFailed: true })
+      })
+
+    return () => controller.abort()
+  }, [org, lang, user, key])
 
   if (!org) return <NotFoundPage />
 
@@ -58,7 +100,7 @@ export function RequestPage() {
 
       <h1 className="mt-4 font-mono text-3xl">{org.site}</h1>
       <p className="mt-1 text-muted">{t('letter.title')}</p>
-      <p className="mt-1 font-mono text-xs text-warning">{t('letter.demo')}</p>
+      {lang !== 'fr' && <p className="mt-1 font-mono text-xs text-warning">{t('letter.demo')}</p>}
 
       <div className="mt-8 border-t border-fg pt-4">
         {erased && org.state.kind === 'erased' ? (
@@ -97,13 +139,24 @@ export function RequestPage() {
               <dd>{letter.subject}</dd>
             </dl>
 
-            <pre className="mt-4 rounded-box border border-border bg-surface p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap">
+            <pre
+              aria-busy={streaming}
+              className="mt-4 rounded-box border border-border bg-surface p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap"
+            >
               {letter.body}
             </pre>
 
-            <p className="mt-3 font-mono text-xs text-muted">
-              {letter.legal_refs.join(' · ')} — {t(`letter.generatedBy.${letter.generated_by}`)}
-            </p>
+            {streaming ? (
+              <p role="status" className="mt-3 font-mono text-xs text-muted">{t('letter.writing')}</p>
+            ) : (
+              <p className="mt-3 font-mono text-xs text-muted">
+                {letter.legal_refs.join(' · ')} — {t(`letter.generatedBy.${letter.generated_by}`)}
+              </p>
+            )}
+
+            {aiFailed && (
+              <p role="alert" className="mt-3 text-xs text-warning">{t('letter.aiFallback')}</p>
+            )}
 
             {letter.warnings.length > 0 && (
               <ul className="mt-3 border-l-2 border-warning pl-3 text-xs text-warning">
@@ -112,7 +165,7 @@ export function RequestPage() {
             )}
           </section>
 
-          {!erased && (
+          {!erased && !streaming && (
             <div className="mt-6 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => void copyLetter()}>
                 {copied ? t('letter.copied') : t('letter.copy')}
