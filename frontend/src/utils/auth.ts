@@ -16,6 +16,10 @@ export function me() {
   return api.get<User>(`${AUTH}/me`)
 }
 
+export function logout() {
+  return api.post<void>(`${AUTH}/logout`, undefined)
+}
+
 export async function register(name: string, email: string, password: string) {
   await api.post<User>(`${AUTH}/register`, { name, email, password })
   return login(email, password)

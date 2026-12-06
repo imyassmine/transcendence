@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts'
+import { logout as requestLogout } from '../../utils/auth'
 import { cn } from '../../utils/cn'
 import { loadString, saveString } from '../../utils/storage'
 import { NAV_ITEMS } from './navigation'
@@ -20,7 +21,9 @@ export function Layout() {
   }, [collapsed])
 
   const logout = useCallback(() => {
-    navigate('/login')
+    requestLogout()
+      .catch(() => {})
+      .finally(() => navigate('/welcome', { replace: true }))
   }, [navigate])
 
   const shortcuts = useMemo(() => {
