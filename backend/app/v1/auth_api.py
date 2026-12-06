@@ -2,7 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core import create_access_token, set_auth_cookie
+from core import (
+    create_access_token,
+    decrypt_secret,
+    set_auth_cookie,
+    verify_code,
+)
 from db import get_db
 from models import Users
 from schemas import LoginRequest, RegisterRequest, User
@@ -42,6 +47,23 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
         )
+    if user.totp_enabled:
+        if data.code is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="2fa required"
+            )
+        step = verify_code(
+            decrypt_secret(user.totp_secret_enc),
+            data.code,
+            user.totp_last_step,
+        )
+        if step is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid code",
+            )
+        user.totp_last_step = step
+        await session.commit()
     token = create_access_token(user.id)
     set_auth_cookie(response, token)
     return User.model_validate(user)

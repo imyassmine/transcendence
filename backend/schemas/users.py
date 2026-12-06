@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
+from .totp import TotpCode
+
 
 class User(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -28,3 +30,4 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(max_length=128)
+    code: TotpCode | None = None
