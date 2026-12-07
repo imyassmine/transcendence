@@ -1,6 +1,10 @@
+import { useOutletContext } from 'react-router-dom'
+
 import { api, ApiError } from './api'
 
 const AUTH = '/api/v1/auth'
+
+export const GOOGLE_LOGIN_URL = `${AUTH}/oauth/google/login`
 
 export type User = {
   id: string
@@ -14,6 +18,14 @@ export function login(email: string, password: string) {
 
 export function me() {
   return api.get<User>(`${AUTH}/me`)
+}
+
+export function logout() {
+  return api.post<void>(`${AUTH}/logout`, undefined)
+}
+
+export function useUser(): User {
+  return useOutletContext<User>()
 }
 
 export async function register(name: string, email: string, password: string) {

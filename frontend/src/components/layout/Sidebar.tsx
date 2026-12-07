@@ -12,6 +12,7 @@ type SidebarProps = {
   collapsed: boolean
   searchRef: RefObject<HTMLInputElement | null>
   onLogout: () => void
+  unreadCount?: number
   onToggleCollapse?: () => void
   onClose?: () => void
 }
@@ -24,7 +25,7 @@ function rowClasses(isActive: boolean, collapsed: boolean): string {
   )
 }
 
-export function Sidebar({ collapsed, searchRef, onLogout, onToggleCollapse, onClose }: SidebarProps) {
+export function Sidebar({ collapsed, searchRef, onLogout, unreadCount = 0, onToggleCollapse, onClose }: SidebarProps) {
   const { t } = useTranslation()
 
   return (
@@ -61,6 +62,7 @@ export function Sidebar({ collapsed, searchRef, onLogout, onToggleCollapse, onCl
       <ol className="flex flex-1 flex-col gap-1">
         {NAV_ITEMS.map((item, index) => {
           const label = t(item.labelKey)
+          const badge = item.to === '/notifications' ? unreadCount : 0
 
           return (
             <li key={item.to}>
@@ -78,13 +80,22 @@ export function Sidebar({ collapsed, searchRef, onLogout, onToggleCollapse, onCl
                     </span>
 
                     {collapsed ? (
-                      <span className="sr-only">{label}</span>
+                      <>
+                        <span className="sr-only">{label}</span>
+                        {badge > 0 && <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />}
+                      </>
                     ) : (
                       <>
                         <span className="flex-1 truncate">{label}</span>
+                        {badge > 0 && (
+                          <span aria-hidden="true" className="rounded-box bg-accent px-1.5 font-mono text-[10px] text-accent-fg tabular-nums">
+                            {badge}
+                          </span>
+                        )}
                         <kbd className="font-mono text-[10px] text-muted">{item.shortcut}</kbd>
                       </>
                     )}
+                    {badge > 0 && <span className="sr-only">{t('nav.unread', { count: badge })}</span>}
                   </>
                 )}
               </NavLink>

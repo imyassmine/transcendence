@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { NotificationsPage } from './pages/NotificationsPage'
+import { OrbitPage } from './pages/OrbitPage'
 import { OrganisationPage } from './pages/OrganisationPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RequestPage } from './pages/RequestPage'
@@ -36,6 +37,7 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/orbit" element={<OrbitPage />} />
           <Route path="/organisations/:id" element={<OrganisationPage />} />
           <Route path="/requests" element={<RequestsPage />} />
           <Route path="/requests/:id" element={<RequestPage />} />

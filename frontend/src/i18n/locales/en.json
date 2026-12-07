@@ -84,7 +84,9 @@
     "requests": "Erasure requests",
     "profile": "Profile",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -148,7 +150,14 @@
     "start": "Start the erasure request",
     "pendingText": "Request sent on {{sent}}. Legal deadline: {{deadline}}.",
     "viewRequest": "View the request",
-    "erasedText": "Your data was erased on {{date}}."
+    "erasedText": "Your data was erased on {{date}}.",
+    "link": {
+      "title": "Deletion link",
+      "searching": "Searching for a deletion link…",
+      "verified": "verified",
+      "none": "No reliable link found. Use the GDPR letter instead.",
+      "error": "The search is unavailable right now. Try again later."
+    }
   },
   "requests": {
     "title": "Erasure requests",
@@ -203,7 +212,7 @@
   },
   "letter": {
     "title": "GDPR erasure request",
-    "demo": "Demo letter: the AI generator is not connected yet.",
+    "demo": "The AI writes letters in French only for now. This one comes from the local template.",
     "generating": "Writing the letter…",
     "draft": "Letter",
     "to": "To",
@@ -218,17 +227,21 @@
     "mail": "Open in my email app",
     "markSent": "Mark as sent",
     "sent": "Sent on {{date}}",
-    "deadline": "legal deadline: {{date}}"
+    "deadline": "legal deadline: {{date}}",
+    "writing": "The AI is writing your letter…",
+    "aiFallback": "The AI is unavailable right now: this letter comes from the local template."
   },
   "orbit": {
     "title": "Orbit",
-    "subtitle": "You are in the centre. The closer an organisation, the riskier. The ring around a point counts the 30 days of the legal deadline.",
+    "subtitle": "You are in the centre. The closer an organisation, the riskier. The ring around a point counts the 30 days of the legal deadline. Select a site to see its details.",
     "you": "You",
     "legendPending": "Request sent",
-    "list": "All organisations",
-    "nodeLabel": "{{site}}, risk {{risk}}, {{status}}"
+    "nodeLabel": "{{site}}, risk {{risk}}, {{status}}",
+    "open": "Open the dossier"
   },
   "auth": {
+    "or": "or",
+    "google": "Continue with Google",
     "login": {
       "title": "Log in",
       "submit": "Log in",
@@ -258,6 +271,7 @@
       "emailTaken": "An account already exists with this email.",
       "invalidInput": "Some fields are not valid.",
       "network": "Cannot reach the server. Check your connection.",
+      "oauthEmailExists": "An account already exists with this email. Log in with your password.",
       "unknown": "Something went wrong. Try again."
     },
     "rules": {

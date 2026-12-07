@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { Button } from '../components/ui/Button'
+import { GoogleButton } from '../components/ui/GoogleButton'
 import { TextField } from '../components/ui/TextField'
 import { authErrorKey, login } from '../utils/auth'
 import { isValidEmail } from '../utils/validation'
@@ -15,11 +16,14 @@ type LoginErrors = {
 export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
-  const [formError, setFormError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(() =>
+    searchParams.get('error') === 'oauth_email_exists' ? 'auth.errors.oauthEmailExists' : null,
+  )
   const [submitting, setSubmitting] = useState(false)
 
   function validate(): LoginErrors {
@@ -84,6 +88,8 @@ export function LoginPage() {
           {submitting ? t('auth.login.submitting') : t('auth.login.submit')}
         </Button>
       </form>
+
+      <GoogleButton />
 
       <p className="mt-6 text-center text-xs text-muted">
         {t('auth.login.noAccount')}{' '}

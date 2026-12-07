@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
@@ -6,8 +6,10 @@ import { SectionTitle } from '../components/ui/PageHeader'
 import { Button } from '../components/ui/Button'
 import { RiskMeter } from '../components/ui/RiskMeter'
 import { DeadlineBar, StatusTag } from '../components/ui/StatusTag'
-import { findOrganisation } from '../data/organisations'
+import { findOrganisation, type Organisation } from '../data/organisations'
+import { ApiError } from '../utils/api'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
+import { findDeletionLink, type DeletionLink } from '../utils/ia'
 import { NotFoundPage } from './NotFoundPage'
 
 export function OrganisationPage() {
@@ -51,6 +53,8 @@ export function OrganisationPage() {
         </ul>
       </section>
 
+      {state.kind !== 'erased' && <DeletionLinkSection key={org.id} org={org} />}
+
       <section className="mt-12">
         <SectionTitle>{t('organisation.erasure')}</SectionTitle>
 
@@ -92,5 +96,68 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <dt className="font-mono text-xs tracking-wide text-muted uppercase">{label}</dt>
       <dd className="mt-2">{children}</dd>
     </div>
+  )
+}
+
+type LinkView =
+  | { status: 'loading' | 'none' | 'error' }
+  | { status: 'found'; link: DeletionLink; url: string }
+
+function isWebUrl(url: string | null): url is string {
+  return url !== null && /^https?:\/\//i.test(url)
+}
+
+function DeletionLinkSection({ org }: { org: Organisation }) {
+  const { t } = useTranslation()
+  const [view, setView] = useState<LinkView>({ status: 'loading' })
+
+  useEffect(() => {
+    let current = true
+
+    findDeletionLink(org.domain, org.site)
+      .then((link) => {
+        if (!current) return
+        setView(isWebUrl(link.url) ? { status: 'found', link, url: link.url } : { status: 'none' })
+      })
+      .catch((error: unknown) => {
+        if (!current) return
+        setView({ status: error instanceof ApiError && error.status === 422 ? 'none' : 'error' })
+      })
+
+    return () => {
+      current = false
+    }
+  }, [org])
+
+  return (
+    <section className="mt-12">
+      <SectionTitle>{t('organisation.link.title')}</SectionTitle>
+
+      <div className="mt-4 text-sm" aria-live="polite">
+        {view.status === 'loading' && (
+          <p className="font-mono text-xs text-muted">{t('organisation.link.searching')}</p>
+        )}
+
+        {view.status === 'found' && (
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={view.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono break-all underline underline-offset-4 hover:text-accent"
+            >
+              {view.url}
+            </a>
+            {view.link.verified && (
+              <span className="font-mono text-xs text-success uppercase">{t('organisation.link.verified')}</span>
+            )}
+          </div>
+        )}
+
+        {view.status === 'none' && <p className="text-muted">{t('organisation.link.none')}</p>}
+
+        {view.status === 'error' && <p className="text-muted">{t('organisation.link.error')}</p>}
+      </div>
+    </section>
   )
 }
