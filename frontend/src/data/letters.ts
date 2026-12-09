@@ -394,7 +394,7 @@ export function buildLetter(req: LetterRequest, lang: LetterLanguage, today: Dat
 
 export function mockLetter(org: Organisation, fullName: string, email: string, lang: LetterLanguage): Letter {
   const grounds: Ground[] = ['consent_withdrawn', 'objection_marketing']
-  if (org.type === 'broker') grounds.push('objection_legitimate_interest')
+  if (org.marketing) grounds.push('objection_legitimate_interest')
 
   return buildLetter({
     request_id: `TR-${org.id.toUpperCase()}`,
@@ -402,14 +402,14 @@ export function mockLetter(org: Organisation, fullName: string, email: string, l
     account_email: email,
     service_name: org.site,
     username: null,
-    has_account: org.type === 'social' || org.type === 'breach',
+    has_account: true,
     recipient_email: `privacy@${org.domain}`,
     contact_url: `https://${org.domain}/privacy`,
     grounds,
     inactive_since: null,
-    data_public: org.type === 'search' || org.type === 'social',
-    is_broker: org.type === 'broker',
-    breached: org.type === 'breach',
+    data_public: false,
+    is_broker: false,
+    breached: false,
     context: null,
   }, lang)
 }

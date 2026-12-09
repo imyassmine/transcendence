@@ -12,6 +12,12 @@ os.environ.setdefault(
 )
 
 
+os.environ.setdefault(
+    "TOTP_ENCRYPTION_KEY", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
+)
+os.environ.setdefault("JWT_EXPIRE_MINUTES", "30")
+
+
 @pytest.fixture
 def anyio_backend():
     return "asyncio"

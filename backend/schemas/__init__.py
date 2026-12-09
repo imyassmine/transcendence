@@ -4,6 +4,6 @@ from .notifications import (
     NotificationReadStatus,
     NotificationType,
 )
-from .users import User, RegisterRequest, LoginRequest
+from .users import User, RegisterRequest, LoginRequest, UpdateProfileRequest
 from .oauth import GoogleProfile
 from .totp import TotpSetupResponse, TotpCodeRequest

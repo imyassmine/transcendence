@@ -10,10 +10,45 @@ export type User = {
   id: string
   name: string
   email: string
+  totp_enabled: boolean
 }
 
-export function login(email: string, password: string) {
-  return api.post<User>(`${AUTH}/login`, { email, password })
+export function login(email: string, password: string, code?: string) {
+  return api.post<User>(`${AUTH}/login`, code ? { email, password, code } : { email, password })
+}
+
+export function twoFactorRequired(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401 && error.message.includes('2fa required')
+}
+
+export function updateName(name: string) {
+  return api.patch<User>(`${AUTH}/me`, { name })
+}
+
+export function deleteAccount() {
+  return api.delete<void>(`${AUTH}/me`)
+}
+
+export function setupTwoFactor() {
+  return api.post<{ otpauth_uri: string; secret: string }>(`${AUTH}/2fa/setup`, {})
+}
+
+export function enableTwoFactor(code: string) {
+  return api.post<void>(`${AUTH}/2fa/enable`, { code })
+}
+
+export function disableTwoFactor(code: string) {
+  return api.post<void>(`${AUTH}/2fa/disable`, { code })
+}
+
+export async function downloadMyData(): Promise<void> {
+  const response = await fetch(`${AUTH}/me/export`, { credentials: 'include' })
+  if (!response.ok) throw new ApiError(response.status, response.statusText)
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await response.blob())
+  link.download = 'transcendence-data.json'
+  link.click()
+  URL.revokeObjectURL(link.href)
 }
 
 export function me() {
