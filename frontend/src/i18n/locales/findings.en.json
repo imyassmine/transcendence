@@ -1,0 +1,119 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "search": "Advanced search"
+  },
+  "categories": {
+    "social": "Social network",
+    "shopping": "Shopping",
+    "finance": "Finance",
+    "streaming": "Streaming",
+    "travel": "Travel",
+    "tech": "Tech",
+    "gaming": "Gaming",
+    "news": "News",
+    "other": "Other"
+  },
+  "signals": {
+    "welcome": "Welcome email",
+    "verify": "Verification",
+    "signup": "Sign-up",
+    "password": "Password reset",
+    "order": "Order"
+  },
+  "scan": {
+    "title": "Find your accounts",
+    "intro": "We read only the sender, subject and date of emails.",
+    "keep": "We keep organisation names and dates, never messages.",
+    "start": "Scan my Gmail",
+    "again": "Scan again",
+    "running": "Scanning your mailbox…",
+    "last": "Last scan: {{date}}",
+    "stats": "{{messages}} emails read, {{found}} organisations found",
+    "new": "{{count}} new",
+    "failed": "The last scan failed.",
+    "errors": {
+      "gmail_unauthorized": "Google refused the access. Please try again.",
+      "gmail_forbidden": "Gmail access was not granted. Please allow it.",
+      "gmail_unavailable": "Gmail is unavailable. Try again later.",
+      "interrupted": "The scan was interrupted. Please try again.",
+      "scan_failed": "Something went wrong during the scan.",
+      "denied": "You declined the Gmail access.",
+      "state": "The request expired. Please try again.",
+      "oauth": "Google sign-in failed. Please try again."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Where your data is held, and how exposed it is.",
+    "empty": "No organisation yet. Scan your Gmail to find them.",
+    "loadError": "Could not load the dashboard.",
+    "seeAll": "See all organisations",
+    "average": "avg {{value}}",
+    "kpi": {
+      "total": "Organisations",
+      "high": "High risk",
+      "average": "Average score",
+      "dormant": "No email in 1 year+"
+    },
+    "sections": {
+      "levels": "By risk level",
+      "types": "By type",
+      "years": "First seen by year",
+      "top": "Highest risks"
+    }
+  },
+  "search": {
+    "title": "Advanced search",
+    "subtitle": "Filter, sort and export what we found.",
+    "placeholder": "Name or domain",
+    "any": "Any",
+    "reset": "Reset",
+    "none": "No organisation matches these filters.",
+    "noData": "Nothing found yet. Run a scan from the",
+    "loadError": "Could not load the results.",
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "fields": {
+      "q": "Search",
+      "type": "Type",
+      "level": "Risk level",
+      "min": "Min score",
+      "max": "Max score",
+      "from": "Last email from",
+      "to": "Last email to",
+      "sort": "Sort by",
+      "order": "Order"
+    },
+    "sorts": {
+      "risk": "Score",
+      "site": "Name",
+      "type": "Type",
+      "first_seen": "First email",
+      "last_seen": "Last email",
+      "emails": "Emails"
+    },
+    "orders": {
+      "desc": "Descending",
+      "asc": "Ascending"
+    },
+    "columns": {
+      "organisation": "Organisation",
+      "type": "Type",
+      "score": "Score",
+      "data": "Data held",
+      "emails": "Emails",
+      "last": "Last email"
+    },
+    "export": {
+      "label": "Export",
+      "csv": "CSV",
+      "json": "JSON",
+      "failed": "The export failed. Please try again."
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "search": "Recherche avancée"
+  },
+  "categories": {
+    "social": "Réseau social",
+    "shopping": "Achats",
+    "finance": "Finance",
+    "streaming": "Streaming",
+    "travel": "Voyage",
+    "tech": "Tech",
+    "gaming": "Jeux vidéo",
+    "news": "Presse",
+    "other": "Autre"
+  },
+  "signals": {
+    "welcome": "E-mail de bienvenue",
+    "verify": "Vérification",
+    "signup": "Inscription",
+    "password": "Mot de passe",
+    "order": "Commande"
+  },
+  "scan": {
+    "title": "Trouvez vos comptes",
+    "intro": "Nous lisons seulement l'expéditeur, l'objet et la date.",
+    "keep": "Nous gardons les noms et les dates, jamais les messages.",
+    "start": "Analyser mon Gmail",
+    "again": "Relancer l'analyse",
+    "running": "Analyse de votre boîte en cours…",
+    "last": "Dernière analyse : {{date}}",
+    "stats": "{{messages}} e-mails lus, {{found}} organismes trouvés",
+    "new": "{{count}} nouveaux",
+    "failed": "La dernière analyse a échoué.",
+    "errors": {
+      "gmail_unauthorized": "Google a refusé l'accès. Veuillez réessayer.",
+      "gmail_forbidden": "L'accès à Gmail n'a pas été accordé.",
+      "gmail_unavailable": "Gmail est indisponible. Réessayez plus tard.",
+      "interrupted": "L'analyse a été interrompue. Veuillez réessayer.",
+      "scan_failed": "Un problème est survenu pendant l'analyse.",
+      "denied": "Vous avez refusé l'accès à Gmail.",
+      "state": "La demande a expiré. Veuillez réessayer.",
+      "oauth": "La connexion à Google a échoué. Réessayez."
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "subtitle": "Où sont vos données et quelle est leur exposition.",
+    "empty": "Aucun organisme pour l'instant. Lancez l'analyse.",
+    "loadError": "Impossible de charger le tableau de bord.",
+    "seeAll": "Voir tous les organismes",
+    "average": "moy. {{value}}",
+    "kpi": {
+      "total": "Organismes",
+      "high": "Risque élevé",
+      "average": "Score moyen",
+      "dormant": "Sans e-mail depuis 1 an+"
+    },
+    "sections": {
+      "levels": "Par niveau de risque",
+      "types": "Par type",
+      "years": "Première apparition par année",
+      "top": "Risques les plus élevés"
+    }
+  },
+  "search": {
+    "title": "Recherche avancée",
+    "subtitle": "Filtrez, triez et exportez les résultats.",
+    "placeholder": "Nom ou domaine",
+    "any": "Tous",
+    "reset": "Réinitialiser",
+    "none": "Aucun organisme ne correspond à ces filtres.",
+    "noData": "Rien pour l'instant. Lancez une analyse depuis le",
+    "loadError": "Impossible de charger les résultats.",
+    "pagination": "Pagination",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "range": "{{from}}–{{to}} sur {{total}}",
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats",
+    "fields": {
+      "q": "Recherche",
+      "type": "Type",
+      "level": "Niveau de risque",
+      "min": "Score min.",
+      "max": "Score max.",
+      "from": "Dernier e-mail du",
+      "to": "Dernier e-mail au",
+      "sort": "Trier par",
+      "order": "Ordre"
+    },
+    "sorts": {
+      "risk": "Score",
+      "site": "Nom",
+      "type": "Type",
+      "first_seen": "Premier e-mail",
+      "last_seen": "Dernier e-mail",
+      "emails": "E-mails"
+    },
+    "orders": {
+      "desc": "Décroissant",
+      "asc": "Croissant"
+    },
+    "columns": {
+      "organisation": "Organisme",
+      "type": "Type",
+      "score": "Score",
+      "data": "Données détenues",
+      "emails": "E-mails",
+      "last": "Dernier e-mail"
+    },
+    "export": {
+      "label": "Exporter",
+      "csv": "CSV",
+      "json": "JSON",
+      "failed": "L'export a échoué. Veuillez réessayer."
+    }
+  }
+}

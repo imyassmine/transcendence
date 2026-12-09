@@ -1,0 +1,119 @@
+{
+  "nav": {
+    "dashboard": "Panel",
+    "search": "Búsqueda avanzada"
+  },
+  "categories": {
+    "social": "Red social",
+    "shopping": "Compras",
+    "finance": "Finanzas",
+    "streaming": "Streaming",
+    "travel": "Viajes",
+    "tech": "Tecnología",
+    "gaming": "Videojuegos",
+    "news": "Noticias",
+    "other": "Otros"
+  },
+  "signals": {
+    "welcome": "Correo de bienvenida",
+    "verify": "Verificación",
+    "signup": "Registro",
+    "password": "Contraseña",
+    "order": "Pedido"
+  },
+  "scan": {
+    "title": "Encuentra tus cuentas",
+    "intro": "Solo leemos remitente, asunto y fecha de los correos.",
+    "keep": "Guardamos nombres y fechas, nunca los mensajes.",
+    "start": "Analizar mi Gmail",
+    "again": "Analizar de nuevo",
+    "running": "Analizando tu buzón…",
+    "last": "Último análisis: {{date}}",
+    "stats": "{{messages}} correos leídos, {{found}} organizaciones",
+    "new": "{{count}} nuevas",
+    "failed": "El último análisis falló.",
+    "errors": {
+      "gmail_unauthorized": "Google rechazó el acceso. Inténtalo de nuevo.",
+      "gmail_forbidden": "No se concedió el acceso a Gmail.",
+      "gmail_unavailable": "Gmail no está disponible. Inténtalo luego.",
+      "interrupted": "El análisis se interrumpió. Inténtalo de nuevo.",
+      "scan_failed": "Algo salió mal durante el análisis.",
+      "denied": "Rechazaste el acceso a Gmail.",
+      "state": "La solicitud caducó. Inténtalo de nuevo.",
+      "oauth": "Falló el inicio de sesión con Google. Reinténtalo."
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "subtitle": "Dónde están tus datos y qué tan expuestos están.",
+    "empty": "Aún no hay organizaciones. Lanza el análisis.",
+    "loadError": "No se pudo cargar el panel.",
+    "seeAll": "Ver todas las organizaciones",
+    "average": "prom. {{value}}",
+    "kpi": {
+      "total": "Organizaciones",
+      "high": "Riesgo alto",
+      "average": "Puntuación media",
+      "dormant": "Sin correo en 1 año+"
+    },
+    "sections": {
+      "levels": "Por nivel de riesgo",
+      "types": "Por tipo",
+      "years": "Primera aparición por año",
+      "top": "Mayores riesgos"
+    }
+  },
+  "search": {
+    "title": "Búsqueda avanzada",
+    "subtitle": "Filtra, ordena y exporta lo encontrado.",
+    "placeholder": "Nombre o dominio",
+    "any": "Todos",
+    "reset": "Restablecer",
+    "none": "Ninguna organización coincide con estos filtros.",
+    "noData": "Aún no hay nada. Lanza un análisis desde el",
+    "loadError": "No se pudieron cargar los resultados.",
+    "pagination": "Paginación",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "fields": {
+      "q": "Buscar",
+      "type": "Tipo",
+      "level": "Nivel de riesgo",
+      "min": "Puntuación mín.",
+      "max": "Puntuación máx.",
+      "from": "Último correo desde",
+      "to": "Último correo hasta",
+      "sort": "Ordenar por",
+      "order": "Orden"
+    },
+    "sorts": {
+      "risk": "Puntuación",
+      "site": "Nombre",
+      "type": "Tipo",
+      "first_seen": "Primer correo",
+      "last_seen": "Último correo",
+      "emails": "Correos"
+    },
+    "orders": {
+      "desc": "Descendente",
+      "asc": "Ascendente"
+    },
+    "columns": {
+      "organisation": "Organización",
+      "type": "Tipo",
+      "score": "Puntuación",
+      "data": "Datos que posee",
+      "emails": "Correos",
+      "last": "Último correo"
+    },
+    "export": {
+      "label": "Exportar",
+      "csv": "CSV",
+      "json": "JSON",
+      "failed": "Falló la exportación. Inténtalo de nuevo."
+    }
+  }
+}
