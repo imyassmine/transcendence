@@ -6,6 +6,9 @@ import { loadString, saveString } from '../utils/storage'
 import en from './locales/en.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
+import findingsEn from './locales/findings.en.json'
+import findingsEs from './locales/findings.es.json'
+import findingsFr from './locales/findings.fr.json'
 
 export const LANGUAGES = [
   { code: 'en', label: 'EN' },
@@ -25,9 +28,9 @@ function detectLanguage(): string {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: en },
-    fr: { translation: fr },
-    es: { translation: es },
+    en: { translation: en, findings: findingsEn },
+    fr: { translation: fr, findings: findingsFr },
+    es: { translation: es, findings: findingsEs },
   },
   lng: detectLanguage(),
   fallbackLng: 'en',
