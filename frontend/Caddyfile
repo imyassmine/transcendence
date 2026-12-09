@@ -1,16 +1,30 @@
 {
-	auto_https disable_redirects
-	skip_install_trust
+    auto_https disable_redirects
+    skip_install_trust
 }
 
 localhost {
-	tls internal
-	handle /api/* {
-		reverse_proxy backend:8000
-	}
-	handle {
-		root * /srv
-		try_files {path} /index.html
-		file_server
-	}
+    tls internal
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    handle /docs* {
+        reverse_proxy backend:8000
+    }
+
+    handle /redoc* {
+        reverse_proxy backend:8000
+    }
+
+    handle /openapi.json {
+        reverse_proxy backend:8000
+    }
+
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
 }

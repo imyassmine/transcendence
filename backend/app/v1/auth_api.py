@@ -64,8 +64,7 @@ async def login(
             )
         user.totp_last_step = step
         await session.commit()
-    token = create_access_token(user.id)
-    set_auth_cookie(response, token)
+    set_auth_cookie(response, create_access_token(user.id))
     return User.model_validate(user)
 
 
@@ -78,7 +77,5 @@ async def me(user: Users = Depends(get_current_user)) -> User:
 async def logout(response: Response) -> None:
     response.delete_cookie(
         key="access_token",
-        httponly=True,
-        secure=True,
         path="/api",
     )
