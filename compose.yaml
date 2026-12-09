@@ -51,6 +51,15 @@ services:
     environment:
       - SEARXNG_BASE_URL=http://localhost:8080/
       - SEARXNG_SECRET=${SEARXNG_SECRET:-dev-only-change-me}
+  
+  vault:
+    image: hashicorp/vault:1.21.4
+    command: server
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    volumes:
+      - ./vault/config.hcl:/vault/config/config.hcl:ro
+      - vault_data:/vault/file
 
   backend:
     build: ./backend
@@ -102,3 +111,4 @@ services:
 volumes:
   postgres_data:
   caddy_data:
+  vault_data:
