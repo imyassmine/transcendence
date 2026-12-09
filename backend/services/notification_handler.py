@@ -1,11 +1,12 @@
 from typing import Sequence
 from uuid import UUID, uuid4
 
-from models import Notifications
-from schemas import NotificationEvent, NotificationReadStatus, NotificationType
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from models import Notifications
+from schemas import NotificationEvent, NotificationReadStatus, NotificationType
 
 ACCOUNT_NOTIFICATION_TEMPLATES = {
     NotificationType.ACCOUNT_CREATED: (
@@ -29,8 +30,8 @@ ACCOUNT_NOTIFICATION_TEMPLATES = {
         "{platform_name} scan completed",
     ),
     NotificationType.DRAFT_CREATED: (
-        "Draft created",
-        "Email draft is created",
+        "Draft ready",
+        "Your erasure request draft for {platform_name} is ready.",
     ),
     NotificationType.DRAFT_SENT: ("Draft sent", "Email has been sent"),
 }
