@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from db import get_db
-from models import Users
+from models import Organisations, Users
 from schemas.organisations import (
     OrganisationFilters,
     OrganisationOut,
@@ -14,7 +16,10 @@ from schemas.organisations import (
 from services import get_current_user
 from services.export_handler import render_csv, render_json
 from services.organisation_handler import (
+    get_organisation,
     list_organisations,
+    mark_erased,
+    mark_requested,
     search_organisations,
 )
 
@@ -61,3 +66,48 @@ async def export(
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+async def owned(
+    organisation_id: UUID, user: Users, session: AsyncSession
+) -> Organisations:
+    org = await get_organisation(session, user.id, organisation_id)
+    if org is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "organisation not found")
+    return org
+
+
+@organisation_router.get("/{organisation_id}")
+async def read(
+    organisation_id: UUID,
+    user: Users = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+) -> OrganisationOut:
+    org = await owned(organisation_id, user, session)
+    return OrganisationOut.model_validate(org)
+
+
+@organisation_router.post("/{organisation_id}/request")
+async def request_erasure(
+    organisation_id: UUID,
+    user: Users = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+) -> OrganisationOut:
+    org = await owned(organisation_id, user, session)
+    return OrganisationOut.model_validate(await mark_requested(session, org))
+
+
+@organisation_router.post("/{organisation_id}/erased")
+async def confirm_erasure(
+    organisation_id: UUID,
+    user: Users = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+) -> OrganisationOut:
+    org = await owned(organisation_id, user, session)
+    try:
+        org = await mark_erased(session, org)
+    except ValueError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "send the request first"
+        ) from None
+    return OrganisationOut.model_validate(org)

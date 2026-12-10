@@ -97,12 +97,6 @@
   "language": {
     "label": "Idioma"
   },
-  "types": {
-    "broker": "corredor de datos",
-    "search": "búsqueda de personas",
-    "social": "red social",
-    "breach": "filtración de datos"
-  },
   "dataKinds": {
     "name": "Nombre completo",
     "email": "Dirección de email",
@@ -138,7 +132,9 @@
       "state": "Estado"
     },
     "start": "Iniciar",
-    "startLabel": "Iniciar la solicitud de supresión para {{site}}"
+    "startLabel": "Iniciar la solicitud de supresión para {{site}}",
+    "emptyTitle": "Aún no se ha encontrado ninguna organización.",
+    "emptyText": "Conecta tu bandeja de Gmail en modo solo lectura: buscamos los servicios que guardan tus datos."
   },
   "organisation": {
     "risk": "Puntuación de riesgo",
@@ -157,7 +153,8 @@
       "verified": "verificado",
       "none": "No se ha encontrado un enlace fiable. Usa la carta RGPD.",
       "error": "La búsqueda no está disponible ahora. Inténtalo más tarde."
-    }
+    },
+    "markErased": "Marcar como borrado"
   },
   "requests": {
     "title": "Solicitudes de supresión",
@@ -237,7 +234,9 @@
     "you": "Tú",
     "legendPending": "Solicitud enviada",
     "nodeLabel": "{{site}}, riesgo {{risk}}, {{status}}",
-    "open": "Abrir el expediente"
+    "open": "Abrir el expediente",
+    "listTitle": "Organizaciones",
+    "filter": "Filtrar…"
   },
   "auth": {
     "or": "o",
@@ -260,7 +259,8 @@
     "fields": {
       "name": "Nombre",
       "email": "Email",
-      "password": "Contraseña"
+      "password": "Contraseña",
+      "code": "Código de autenticación"
     },
     "errors": {
       "required": "Obligatorio",
@@ -272,7 +272,9 @@
       "invalidInput": "Algunos campos no son válidos.",
       "network": "No se puede conectar con el servidor. Revisa tu conexión.",
       "oauthEmailExists": "Ya existe una cuenta con este email. Entra con tu contraseña.",
-      "unknown": "Algo ha fallado. Inténtalo de nuevo."
+      "unknown": "Algo ha fallado. Inténtalo de nuevo.",
+      "code": "Introduce el código de 6 dígitos.",
+      "invalidCode": "Código no válido. Inténtalo de nuevo."
     },
     "rules": {
       "title": "Reglas de la contraseña",
@@ -291,7 +293,6 @@
   "apiKeys": {
     "title": "Claves API",
     "subtitle": "Una clave te permite acceder a tus datos desde tus propios scripts, mediante la API pública.",
-    "demo": "Datos de demostración: aún no conectados a la API.",
     "create": {
       "title": "Nueva clave",
       "nameLabel": "Nombre de la clave",
@@ -317,12 +318,12 @@
       "revokeLabel": "Revocar la clave {{name}}",
       "confirm": "Confirmar",
       "cancel": "Cancelar"
-    }
+    },
+    "tooMany": "Demasiadas claves. Revoca una primero."
   },
   "profile": {
     "title": "Perfil",
     "subtitle": "Tu cuenta, tus preferencias y tus datos.",
-    "demo": "Datos de demostración: aún no conectados a la API.",
     "account": {
       "title": "Cuenta",
       "save": "Guardar",
@@ -336,7 +337,18 @@
     "security": {
       "title": "Seguridad",
       "twoFactor": "Autenticación en dos pasos",
-      "soon": "Próximamente"
+      "on": "Activada",
+      "off": "Desactivada",
+      "setup": "Configurar",
+      "scan": "Añade este secreto a tu aplicación de autenticación e introduce el código de 6 dígitos que muestra.",
+      "openApp": "Abrir en la aplicación de autenticación",
+      "code": "Código de 6 dígitos",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "errors": {
+        "unavailable": "La 2FA no está disponible para esta cuenta.",
+        "code": "Código no válido."
+      }
     },
     "data": {
       "title": "Mis datos (RGPD)",
@@ -404,5 +416,10 @@
         "body": "Estos términos pueden cambiar. Si cambian, te avisaremos en la aplicación."
       }
     ]
+  },
+  "common": {
+    "loading": "Cargando…",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "retry": "Reintentar"
   }
 }

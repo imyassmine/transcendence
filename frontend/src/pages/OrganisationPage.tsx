@@ -6,21 +6,41 @@ import { SectionTitle } from '../components/ui/PageHeader'
 import { Button } from '../components/ui/Button'
 import { RiskMeter } from '../components/ui/RiskMeter'
 import { DeadlineBar, StatusTag } from '../components/ui/StatusTag'
-import { findOrganisation, type Organisation } from '../data/organisations'
+import { LoadError, Loading } from '../components/ui/LoadState'
+import type { Organisation } from '../data/organisations'
 import { ApiError } from '../utils/api'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
 import { findDeletionLink, type DeletionLink } from '../utils/ia'
+import { confirmErasure, useOrganisation } from '../utils/organisations'
 import { NotFoundPage } from './NotFoundPage'
 
 export function OrganisationPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { id = '' } = useParams()
-  const org = findOrganisation(id)
+  const [loaded, reload] = useOrganisation(id)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  if (!org) return <NotFoundPage />
+  if (loaded.status === 'loading') return <Loading />
+  if (loaded.status === 'missing') return <NotFoundPage />
+  if (loaded.status === 'error') return <LoadError onRetry={reload} />
 
+  const org = loaded.data
   const { state } = org
+
+  async function markErased() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await confirmErasure(org.id)
+      reload()
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <>
@@ -30,7 +50,7 @@ export function OrganisationPage() {
 
       <h1 className="mt-4 font-mono text-3xl">{org.site}</h1>
       <p className="mt-1 font-mono text-sm text-muted">
-        {org.domain} · {t(`types.${org.type}`)}
+        {org.domain} · {t(`findings:categories.${org.type}`)}
       </p>
 
       <dl className="mt-10 grid grid-cols-1 gap-6 border-t border-fg pt-6 sm:grid-cols-2">
@@ -74,9 +94,15 @@ export function OrganisationPage() {
               })}
             </p>
             <DeadlineBar sentAt={state.sentAt} />
-            <Link to={`/requests/${org.id}`} className="font-mono text-xs underline underline-offset-4 hover:text-accent">
-              {t('organisation.viewRequest')} →
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link to={`/requests/${org.id}`} className="font-mono text-xs underline underline-offset-4 hover:text-accent">
+                {t('organisation.viewRequest')} →
+              </Link>
+              <Button variant="secondary" size="sm" disabled={busy} onClick={() => void markErased()}>
+                {t('organisation.markErased')}
+              </Button>
+            </div>
+            {failed && <p role="alert" className="text-xs text-accent">{t('common.error')}</p>}
           </div>
         )}
 

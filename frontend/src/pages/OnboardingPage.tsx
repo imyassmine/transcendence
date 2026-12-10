@@ -5,8 +5,9 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { RiskMeter } from '../components/ui/RiskMeter'
 import { DeadlineBar, StatusTag } from '../components/ui/StatusTag'
-import { ORGANISATIONS } from '../data/organisations'
+import type { OrgState } from '../data/organisations'
 import { cn } from '../utils/cn'
+import type { Category } from '../utils/findings'
 
 const STEPS = ['dossier', 'risk', 'request'] as const
 
@@ -73,16 +74,22 @@ export function OnboardingPage() {
   )
 }
 
+const EXAMPLES: { site: string; type: Category; state: OrgState }[] = [
+  { site: 'Shop Example', type: 'shopping', state: { kind: 'todo' } },
+  { site: 'Social Example', type: 'social', state: { kind: 'pending', sentAt: daysAgo(12) } },
+  { site: 'Stream Example', type: 'streaming', state: { kind: 'erased', sentAt: daysAgo(40), erasedAt: daysAgo(12) } },
+]
+
 function Example({ step }: { step: Step }) {
   const { t } = useTranslation()
 
   if (step === 'dossier') {
     return (
       <ul>
-        {[ORGANISATIONS[0], ORGANISATIONS[1], ORGANISATIONS[4]].map((org) => (
-          <li key={org.id} className="flex items-center justify-between gap-4 border-b border-border py-2 text-sm last:border-b-0">
+        {EXAMPLES.map((org) => (
+          <li key={org.site} className="flex items-center justify-between gap-4 border-b border-border py-2 text-sm last:border-b-0">
             <span className="font-medium">{org.site}</span>
-            <span className="flex-1 text-muted">{t(`types.${org.type}`)}</span>
+            <span className="flex-1 text-muted">{t(`findings:categories.${org.type}`)}</span>
             <StatusTag state={org.state} />
           </li>
         ))}

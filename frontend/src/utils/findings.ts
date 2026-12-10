@@ -41,6 +41,9 @@ export type FoundOrganisation = {
   marketing: boolean
   first_seen: string
   last_seen: string
+  requested_at: string | null
+  erased_at: string | null
+  status: 'todo' | 'pending' | 'erased'
 }
 
 export type OrganisationPage = {

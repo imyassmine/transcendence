@@ -97,12 +97,6 @@
   "language": {
     "label": "Langue"
   },
-  "types": {
-    "broker": "courtier en données",
-    "search": "recherche de personnes",
-    "social": "réseau social",
-    "breach": "fuite de données"
-  },
   "dataKinds": {
     "name": "Nom complet",
     "email": "Adresse email",
@@ -138,7 +132,9 @@
       "state": "État"
     },
     "start": "Lancer",
-    "startLabel": "Lancer la demande d'effacement pour {{site}}"
+    "startLabel": "Lancer la demande d'effacement pour {{site}}",
+    "emptyTitle": "Aucun organisme trouvé pour l'instant.",
+    "emptyText": "Connectez votre boîte Gmail en lecture seule : nous cherchons les services qui détiennent vos données."
   },
   "organisation": {
     "risk": "Score de risque",
@@ -157,7 +153,8 @@
       "verified": "vérifié",
       "none": "Aucun lien fiable trouvé. Utilisez plutôt la lettre RGPD.",
       "error": "La recherche est indisponible pour le moment. Réessayez plus tard."
-    }
+    },
+    "markErased": "Marquer comme effacé"
   },
   "requests": {
     "title": "Demandes d'effacement",
@@ -237,7 +234,9 @@
     "you": "Vous",
     "legendPending": "Demande envoyée",
     "nodeLabel": "{{site}}, risque {{risk}}, {{status}}",
-    "open": "Ouvrir le dossier"
+    "open": "Ouvrir le dossier",
+    "listTitle": "Organismes",
+    "filter": "Filtrer…"
   },
   "auth": {
     "or": "ou",
@@ -260,7 +259,8 @@
     "fields": {
       "name": "Nom",
       "email": "Email",
-      "password": "Mot de passe"
+      "password": "Mot de passe",
+      "code": "Code d'authentification"
     },
     "errors": {
       "required": "Obligatoire",
@@ -272,7 +272,9 @@
       "invalidInput": "Certains champs ne sont pas valides.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion.",
       "oauthEmailExists": "Un compte existe déjà avec cet email. Connectez-vous avec votre mot de passe.",
-      "unknown": "Une erreur est survenue. Réessayez."
+      "unknown": "Une erreur est survenue. Réessayez.",
+      "code": "Saisissez le code à 6 chiffres.",
+      "invalidCode": "Code invalide. Réessayez."
     },
     "rules": {
       "title": "Règles du mot de passe",
@@ -291,7 +293,6 @@
   "apiKeys": {
     "title": "Clés API",
     "subtitle": "Une clé permet d'accéder à vos données depuis vos propres scripts, via l'API publique.",
-    "demo": "Données de démonstration : pas encore reliées à l'API.",
     "create": {
       "title": "Nouvelle clé",
       "nameLabel": "Nom de la clé",
@@ -317,12 +318,12 @@
       "revokeLabel": "Révoquer la clé {{name}}",
       "confirm": "Confirmer",
       "cancel": "Annuler"
-    }
+    },
+    "tooMany": "Trop de clés. Révoquez-en une d'abord."
   },
   "profile": {
     "title": "Profil",
     "subtitle": "Votre compte, vos préférences et vos données.",
-    "demo": "Données de démonstration : pas encore reliées à l'API.",
     "account": {
       "title": "Compte",
       "save": "Enregistrer",
@@ -336,7 +337,18 @@
     "security": {
       "title": "Sécurité",
       "twoFactor": "Double authentification",
-      "soon": "Bientôt disponible"
+      "on": "Activée",
+      "off": "Désactivée",
+      "setup": "Configurer",
+      "scan": "Ajoutez ce secret à votre application d'authentification, puis saisissez le code à 6 chiffres affiché.",
+      "openApp": "Ouvrir dans l'application d'authentification",
+      "code": "Code à 6 chiffres",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "errors": {
+        "unavailable": "La 2FA n'est pas disponible pour ce compte.",
+        "code": "Code invalide."
+      }
     },
     "data": {
       "title": "Mes données (RGPD)",
@@ -404,5 +416,10 @@
         "body": "Ces conditions peuvent évoluer. Si c'est le cas, nous vous préviendrons dans l'application."
       }
     ]
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue. Réessayez.",
+    "retry": "Réessayer"
   }
 }

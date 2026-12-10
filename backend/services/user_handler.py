@@ -1,7 +1,7 @@
 import asyncio
 from typing import Annotated
 
-from fastapi import Cookie, Depends, HTTPException, status
+from fastapi import Cookie, Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +9,7 @@ from core import decode_access_token, hash_password, verify_password
 from db import get_db
 from models import Users
 from schemas import LoginRequest, RegisterRequest
+from services.api_key_handler import user_from_key
 
 _DUMMY_HASH = hash_password("dummy-password")
 # Mécanisme de sécurité contre une attaque appelée user enumeration
@@ -21,7 +22,12 @@ _DUMMY_HASH = hash_password("dummy-password")
 async def get_current_user(
     session: AsyncSession = Depends(get_db),
     access_token: Annotated[str | None, Cookie()] = None,
+    x_api_key: Annotated[str | None, Header()] = None,
 ) -> Users:
+    if x_api_key:
+        user = await user_from_key(session, x_api_key)
+        if user is not None:
+            return user
     if access_token:
         user_id = decode_access_token(access_token)
         if user_id is not None:
