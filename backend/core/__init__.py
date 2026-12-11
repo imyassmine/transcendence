@@ -7,9 +7,9 @@ from .security import (
     verify_password,
 )
 from .totp import (
-    generate_secret,
+    decrypt_secret,
     encrypt_secret,
+    generate_secret,
     provisioning_uri,
     verify_code,
-    decrypt_secret,
 )

@@ -51,7 +51,7 @@ services:
     environment:
       - SEARXNG_BASE_URL=http://localhost:8080/
       - SEARXNG_SECRET=${SEARXNG_SECRET:-dev-only-change-me}
-  
+
   vault:
     image: hashicorp/vault:1.21.4
     command: server
@@ -61,21 +61,35 @@ services:
       - ./vault/config.hcl:/vault/config/config.hcl:ro
       - vault_data:/vault/file
 
+  vault-init:
+    image: hashicorp/vault:1.21.4
+    entrypoint: ["/bin/sh", "/vault/init.sh"]
+    environment:
+      VAULT_ADDR: http://vault:8200
+    volumes:
+      - ./vault/init.sh:/vault/init.sh:ro
+      - ./.env:/vault/.env:ro
+      - vault_state:/vault/state
+      - vault_creds:/vault/creds
+    depends_on:
+      vault:
+        condition: service_started
+    restart: "no"
+
   backend:
     build: ./backend
     ports:
       - "127.0.0.1:8000:8000"
+    volumes:
+      - vault_creds:/run/vault:ro
     environment:
       DB_URL: postgresql+asyncpg://transcendence:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/transcendence
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-30}
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
       SEARXNG_URL: http://searxng:8080
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?Set GOOGLE_REDIRECT_URI in .env}
-      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Set TOTP_ENCRYPTION_KEY in .env}
+      VAULT_ADDR: http://vault:8200
     depends_on:
       db:
         condition: service_healthy
@@ -85,6 +99,8 @@ services:
         condition: service_completed_successfully
       searxng:
         condition: service_started
+      vault-init:
+        condition: service_completed_successfully
     command:
       - sh
       - -ec
@@ -112,3 +128,5 @@ volumes:
   postgres_data:
   caddy_data:
   vault_data:
+  vault_state:
+  vault_creds:

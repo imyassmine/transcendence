@@ -1,7 +1,11 @@
+import os
 from functools import lru_cache
 from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from .vault import read_backend_secrets
 
 ENV_PATH = Path(__file__).resolve().parents[1]
 
@@ -21,4 +25,6 @@ class Config(BaseSettings):
 
 @lru_cache
 def get_config() -> Config:
+    if os.environ.get("VAULT_ADDR"):
+        return Config(**read_backend_secrets())  # type: ignore
     return Config()  # type: ignore
