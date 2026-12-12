@@ -6,10 +6,6 @@ from models import OAuthAccounts, Users
 from .user_handler import normalize_email
 
 
-class OAuthEmailConflict(Exception):
-    """An account already exists with this email"""
-
-
 async def get_or_create_oauth_user(
     session: AsyncSession,
     provider: str,
@@ -29,10 +25,6 @@ async def get_or_create_oauth_user(
             return user
 
     email = normalize_email(email)
-    existing = await session.scalar(select(Users).where(Users.email == email))
-    if existing:
-        raise OAuthEmailConflict
-
     display_name = (name or "").strip() or email.split("@")[0]
     user = Users(name=display_name[:50], email=email, hashed_pwd=None)
     session.add(user)
