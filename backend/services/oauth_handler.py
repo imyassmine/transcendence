@@ -25,9 +25,6 @@ async def get_or_create_oauth_user(
             return user
 
     email = normalize_email(email)
-    existing = await session.scalar(select(Users).where(Users.email == email))
-    if existing:
-        raise OAuthEmailConflict
     display_name = (name or "").strip() or email.split("@")[0]
     user = Users(name=display_name[:50], email=email, hashed_pwd=None)
     session.add(user)

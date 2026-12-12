@@ -28,19 +28,14 @@ oauth_router = APIRouter(prefix="/api/v1/auth/oauth")
 async def google_login() -> RedirectResponse:
     config = get_config()
     state = secrets.token_urlsafe(32)
-    response = RedirectResponse(
-        f"{GOOGLE_AUTH_URL}?{
-            urlencode(
-                {
-                    'response_type': 'code',
-                    'client_id': config.GOOGLE_CLIENT_ID,
-                    'redirect_uri': config.GOOGLE_REDIRECT_URI,
-                    'scope': 'openid email profile',
-                    'state': state,
-                }
-            )
-        }"
-    )
+    params = {
+        "client_id": config.GOOGLE_CLIENT_ID,
+        "redirect_uri": config.GOOGLE_REDIRECT_URI,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+    }
+    response = RedirectResponse(f"{GOOGLE_AUTH_URL}?{urlencode(params)}")
     response.set_cookie(
         key=STATE_COOKIE,
         value=state,

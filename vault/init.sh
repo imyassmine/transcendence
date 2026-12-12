@@ -2,6 +2,7 @@
 # One-shot Vault bootstrap, run by the "vault-init" compose service.
 # Idempotent: safe to run at every "docker compose up".
 set -eu
+umask 077
 
 STATE_DIR=/vault/state
 CREDS_DIR=/vault/creds
@@ -39,13 +40,10 @@ done
 # 1. Initialize (first start only). Keys go to a private volume, never to the logs.
 if [ "$(status_field Initialized)" = "false" ]; then
   echo "Initializing Vault..."
-  (
-    umask 077
-    vault operator init -key-shares=1 -key-threshold=1 > "$STATE_DIR/init.out"
-    awk '/^Unseal Key 1:/ { print $NF }' "$STATE_DIR/init.out" > "$UNSEAL_KEY_FILE"
-    awk '/^Initial Root Token:/ { print $NF }' "$STATE_DIR/init.out" > "$ROOT_TOKEN_FILE"
-    rm -f "$STATE_DIR/init.out"
-  )
+  vault operator init -key-shares=1 -key-threshold=1 > "$STATE_DIR/init.out"
+  awk '/^Unseal Key 1:/ { print $NF }' "$STATE_DIR/init.out" > "$UNSEAL_KEY_FILE"
+  awk '/^Initial Root Token:/ { print $NF }' "$STATE_DIR/init.out" > "$ROOT_TOKEN_FILE"
+  rm -f "$STATE_DIR/init.out"
 fi
 
 if [ ! -s "$UNSEAL_KEY_FILE" ] || [ ! -s "$ROOT_TOKEN_FILE" ]; then
