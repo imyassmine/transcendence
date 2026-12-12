@@ -97,12 +97,6 @@
   "language": {
     "label": "Language"
   },
-  "types": {
-    "broker": "data broker",
-    "search": "people search",
-    "social": "social network",
-    "breach": "data breach"
-  },
   "dataKinds": {
     "name": "Full name",
     "email": "Email address",
@@ -138,7 +132,9 @@
       "state": "State"
     },
     "start": "Start",
-    "startLabel": "Start the erasure request for {{site}}"
+    "startLabel": "Start the erasure request for {{site}}",
+    "emptyTitle": "No organisation found yet.",
+    "emptyText": "Connect your Gmail inbox in read-only mode: we look for the services that hold your data."
   },
   "organisation": {
     "risk": "Risk score",
@@ -157,7 +153,8 @@
       "verified": "verified",
       "none": "No reliable link found. Use the GDPR letter instead.",
       "error": "The search is unavailable right now. Try again later."
-    }
+    },
+    "markErased": "Mark as erased"
   },
   "requests": {
     "title": "Erasure requests",
@@ -237,7 +234,9 @@
     "you": "You",
     "legendPending": "Request sent",
     "nodeLabel": "{{site}}, risk {{risk}}, {{status}}",
-    "open": "Open the dossier"
+    "open": "Open the dossier",
+    "listTitle": "Organisations",
+    "filter": "Filter…"
   },
   "auth": {
     "or": "or",
@@ -260,7 +259,8 @@
     "fields": {
       "name": "Name",
       "email": "Email",
-      "password": "Password"
+      "password": "Password",
+      "code": "Authentication code"
     },
     "errors": {
       "required": "Required",
@@ -272,7 +272,9 @@
       "invalidInput": "Some fields are not valid.",
       "network": "Cannot reach the server. Check your connection.",
       "oauthEmailExists": "An account already exists with this email. Log in with your password.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "code": "Enter the 6-digit code.",
+      "invalidCode": "Invalid code. Please try again."
     },
     "rules": {
       "title": "Password rules",
@@ -291,7 +293,6 @@
   "apiKeys": {
     "title": "API keys",
     "subtitle": "Use a key to access your data from your own scripts, through the public API.",
-    "demo": "Demo data: not connected to the API yet.",
     "create": {
       "title": "New key",
       "nameLabel": "Key name",
@@ -317,12 +318,12 @@
       "revokeLabel": "Revoke the key {{name}}",
       "confirm": "Confirm",
       "cancel": "Cancel"
-    }
+    },
+    "tooMany": "Too many keys. Revoke one first."
   },
   "profile": {
     "title": "Profile",
     "subtitle": "Your account, your preferences, and your data.",
-    "demo": "Demo data: not connected to the API yet.",
     "account": {
       "title": "Account",
       "save": "Save",
@@ -336,7 +337,18 @@
     "security": {
       "title": "Security",
       "twoFactor": "Two-factor authentication",
-      "soon": "Coming soon"
+      "on": "Enabled",
+      "off": "Disabled",
+      "setup": "Set up",
+      "scan": "Add this secret to your authenticator app, then enter the 6-digit code it shows.",
+      "openApp": "Open in authenticator app",
+      "code": "6-digit code",
+      "enable": "Enable",
+      "disable": "Disable",
+      "errors": {
+        "unavailable": "2FA is not available for this account.",
+        "code": "Invalid code."
+      }
     },
     "data": {
       "title": "My data (GDPR)",
@@ -404,5 +416,10 @@
         "body": "These terms may change. If they do, we will notify you in the app."
       }
     ]
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Retry"
   }
 }

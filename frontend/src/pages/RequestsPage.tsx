@@ -4,8 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { PageHeader, SectionTitle } from '../components/ui/PageHeader'
 import { DeadlineBar } from '../components/ui/StatusTag'
-import { ORGANISATIONS, type Organisation } from '../data/organisations'
+import { LoadError, Loading } from '../components/ui/LoadState'
+import type { Organisation } from '../data/organisations'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
+import { useOrganisations } from '../utils/organisations'
 
 const HEAD = 'border-b border-border text-left font-mono text-xs text-muted uppercase'
 const CELL = 'py-3 pr-3'
@@ -13,10 +15,15 @@ const CELL = 'py-3 pr-3'
 export function RequestsPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const [state, reload] = useOrganisations()
 
-  const pending = ORGANISATIONS.filter((org) => org.state.kind === 'pending')
-  const erased = ORGANISATIONS.filter((org) => org.state.kind === 'erased')
-  const todo = ORGANISATIONS.filter((org) => org.state.kind === 'todo')
+  if (state.status === 'loading') return <Loading />
+  if (state.status !== 'ready') return <LoadError onRetry={reload} />
+
+  const orgs = state.data
+  const pending = orgs.filter((org) => org.state.kind === 'pending')
+  const erased = orgs.filter((org) => org.state.kind === 'erased')
+  const todo = orgs.filter((org) => org.state.kind === 'todo')
 
   const date = (iso: string) => formatDate(iso, i18n.language)
 

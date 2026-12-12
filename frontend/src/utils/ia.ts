@@ -34,7 +34,7 @@ type AiLetterRequest = {
 
 export function aiLetterRequest(org: Organisation, user: User): AiLetterRequest {
   const grounds: AiGround[] = ['consent_withdrawn']
-  if (org.type === 'broker') grounds.push('objection')
+  if (org.marketing) grounds.push('objection')
 
   return {
     full_name: user.name,
@@ -42,8 +42,8 @@ export function aiLetterRequest(org: Organisation, user: User): AiLetterRequest 
     service_name: org.site,
     domain: org.domain,
     grounds,
-    data_public: org.type === 'search' || org.type === 'social',
-    breached: org.type === 'breach',
+    data_public: false,
+    breached: false,
   }
 }
 

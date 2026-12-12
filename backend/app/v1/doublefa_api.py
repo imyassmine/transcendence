@@ -61,3 +61,28 @@ async def enable(
     user.totp_last_step = step
     user.totp_enabled = True
     await session.commit()
+
+
+@doublefa_router.post("/disable", status_code=status.HTTP_204_NO_CONTENT)
+async def disable(
+    code_request: TotpCodeRequest,
+    user: Users = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+) -> None:
+    if not user.totp_enabled or user.totp_secret_enc is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="2fa not enabled"
+        )
+    step = verify_code(
+        decrypt_secret(user.totp_secret_enc),
+        code_request.code,
+        user.totp_last_step,
+    )
+    if step is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid code"
+        )
+    user.totp_enabled = False
+    user.totp_secret_enc = None
+    user.totp_last_step = None
+    await session.commit()

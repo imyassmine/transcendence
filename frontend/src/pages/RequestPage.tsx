@@ -6,10 +6,12 @@ import { Button } from '../components/ui/Button'
 import { SectionTitle } from '../components/ui/PageHeader'
 import { DeadlineBar, StatusTag } from '../components/ui/StatusTag'
 import { letterLanguage, mockLetter, type Letter } from '../data/letters'
-import { findOrganisation } from '../data/organisations'
+import { LoadError, Loading } from '../components/ui/LoadState'
+import type { Organisation } from '../data/organisations'
 import { useUser } from '../utils/auth'
 import { addDays, formatDate, LEGAL_DELAY_DAYS } from '../utils/dates'
 import { aiLetterRequest, streamLetter } from '../utils/ia'
+import { requestErasure, useOrganisation } from '../utils/organisations'
 import { NotFoundPage } from './NotFoundPage'
 
 type LetterDraft = {
@@ -22,24 +24,31 @@ type LetterDraft = {
 const EMPTY_DRAFT: LetterDraft = { key: '', letter: null, streaming: false, aiFailed: false }
 
 export function RequestPage() {
-  const { t, i18n } = useTranslation()
   const { id = '' } = useParams()
-  const org = findOrganisation(id)
+  const [loaded, reload] = useOrganisation(id)
+
+  if (loaded.status === 'loading') return <Loading />
+  if (loaded.status === 'missing') return <NotFoundPage />
+  if (loaded.status === 'error') return <LoadError onRetry={reload} />
+
+  return <RequestView org={loaded.data} />
+}
+
+function RequestView({ org }: { org: Organisation }) {
+  const { t, i18n } = useTranslation()
+  const id = org.id
   const user = useUser()
 
   const [draft, setDraft] = useState<LetterDraft>(EMPTY_DRAFT)
   const [copied, setCopied] = useState(false)
-  const [sentAt, setSentAt] = useState<string | null>(
-    org && org.state.kind !== 'todo' ? org.state.sentAt : null,
-  )
+  const [sentAt, setSentAt] = useState<string | null>(org.state.kind !== 'todo' ? org.state.sentAt : null)
+  const [sendFailed, setSendFailed] = useState(false)
 
   const lang = letterLanguage(i18n.resolvedLanguage)
   const key = `${id}:${lang}:${user.id}`
   const { letter, streaming, aiFailed } = draft.key === key ? draft : EMPTY_DRAFT
 
   useEffect(() => {
-    if (!org) return
-
     if (lang !== 'fr') {
       const timer = setTimeout(() => {
         setDraft({ key, letter: mockLetter(org, user.name, user.email, lang), streaming: false, aiFailed: false })
@@ -73,10 +82,18 @@ export function RequestPage() {
     return () => controller.abort()
   }, [org, lang, user, key])
 
-  if (!org) return <NotFoundPage />
-
   const date = (iso: string) => formatDate(iso, i18n.language)
   const erased = org.state.kind === 'erased'
+
+  async function markSent() {
+    setSendFailed(false)
+    try {
+      const updated = await requestErasure(org.id)
+      setSentAt(updated.state.kind === 'todo' ? null : updated.state.sentAt)
+    } catch {
+      setSendFailed(true)
+    }
+  }
 
   async function copyLetter() {
     if (!letter) return
@@ -179,10 +196,11 @@ export function RequestPage() {
                 </a>
               )}
               {!sentAt && (
-                <Button onClick={() => setSentAt(new Date().toISOString())}>{t('letter.markSent')}</Button>
+                <Button onClick={() => void markSent()}>{t('letter.markSent')}</Button>
               )}
             </div>
           )}
+          {sendFailed && <p role="alert" className="mt-3 text-xs text-accent">{t('common.error')}</p>}
         </>
       )}
     </>

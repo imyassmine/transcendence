@@ -4,17 +4,20 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from uuid import UUID, uuid5
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.config import get_config
 from db import get_db
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
 from models import Users
-from services import get_current_user
-from sqlalchemy.ext.asyncio import AsyncSession
+from schemas import NotificationEvent, NotificationType
+from services import create_notification_event_handler, get_current_user
 
 from . import repository
 from .letters import Letter, LetterGenerator, LetterRequest
@@ -121,6 +124,29 @@ def sse(event: dict[str, Any]) -> str:
     return f"event: {event['type']}\ndata: {data}\n\n"
 
 
+async def notify_letter_generated(
+    session: AsyncSession, user_id: UUID, request: LetterRequest
+) -> None:
+    payload = request.model_dump(mode="json", exclude={"grounds"})
+    payload["grounds"] = sorted(ground.value for ground in request.grounds)
+    request_key = json.dumps(payload, sort_keys=True)
+    event_type = NotificationType.DRAFT_CREATED
+    await create_notification_event_handler(
+        NotificationEvent(
+            event_id=uuid5(user_id, f"{event_type}:{request_key}"),
+            user_id=user_id,
+            type=event_type,
+            created_at=datetime.now(UTC),
+            meta_data={
+                "platform_name": request.service_name.strip()
+                or "Unknown platform"
+            },
+        ),
+        session,
+    )
+    await session.commit()
+
+
 async def find_recipient(
     ia: IAServices, session: AsyncSession, domain: str, service: str | None
 ) -> tuple[str | None, str | None]:
@@ -195,6 +221,8 @@ async def post_letter(
     user: str = Depends(get_user_key),
 ) -> Letter | StreamingResponse:
     check_rate(ia.letter_limiter, user)
+    original_request = req
+    user_id = UUID(user)
     if req.recipient_email is None and req.domain:
         email, page = await find_recipient(
             ia, session, normalize_domain(req.domain), req.service_name
@@ -206,10 +234,16 @@ async def post_letter(
             }
         )
     if not stream:
-        return await ia.generator.generate(req)
+        letter = await ia.generator.generate(req)
+        await notify_letter_generated(session, user_id, original_request)
+        return letter
 
     async def events() -> AsyncIterator[str]:
         async for event in ia.generator.stream(req):
+            if event["type"] in {"done", "replace"}:
+                await notify_letter_generated(
+                    session, user_id, original_request
+                )
             yield sse(event)
 
     return StreamingResponse(

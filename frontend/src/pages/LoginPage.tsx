@@ -5,12 +5,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { GoogleButton } from '../components/ui/GoogleButton'
 import { TextField } from '../components/ui/TextField'
-import { authErrorKey, login } from '../utils/auth'
+import { authErrorKey, login, twoFactorRequired } from '../utils/auth'
 import { isValidEmail } from '../utils/validation'
 
 type LoginErrors = {
   email?: string
   password?: string
+  code?: string
 }
 
 export function LoginPage() {
@@ -24,6 +25,8 @@ export function LoginPage() {
   const [formError, setFormError] = useState<string | null>(() =>
     searchParams.get('error') === 'oauth_email_exists' ? 'auth.errors.oauthEmailExists' : null,
   )
+  const [needsCode, setNeedsCode] = useState(false)
+  const [code, setCode] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   function validate(): LoginErrors {
@@ -33,6 +36,7 @@ export function LoginPage() {
     else if (!isValidEmail(email)) found.email = t('auth.errors.email')
 
     if (!password) found.password = t('auth.errors.required')
+    if (needsCode && !/^\d{6}$/.test(code)) found.code = t('auth.errors.code')
 
     return found
   }
@@ -47,10 +51,11 @@ export function LoginPage() {
 
     setSubmitting(true)
     try {
-      await login(email.trim(), password)
+      await login(email.trim(), password, needsCode ? code : undefined)
       navigate('/')
     } catch (error) {
-      setFormError(authErrorKey(error))
+      if (twoFactorRequired(error)) setNeedsCode(true)
+      else setFormError(needsCode ? 'auth.errors.invalidCode' : authErrorKey(error))
     } finally {
       setSubmitting(false)
     }
@@ -79,6 +84,19 @@ export function LoginPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={errors.password}
         />
+
+        {needsCode && (
+          <TextField
+            label={t('auth.fields.code')}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            autoFocus
+            value={code}
+            onChange={(event) => setCode(event.target.value.trim())}
+            error={errors.code}
+          />
+        )}
 
         {formError && (
           <p role="alert" className="text-sm text-accent">{t(formError)}</p>

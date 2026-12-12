@@ -1,19 +1,39 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { ScanPanel } from '../components/findings/ScanPanel'
 import { Button } from '../components/ui/Button'
+import { LoadError, Loading } from '../components/ui/LoadState'
 import { StatusTag } from '../components/ui/StatusTag'
-import { ORGANISATIONS } from '../data/organisations'
+import { useOrganisations } from '../utils/organisations'
 
 export function HomePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const pendingCount = ORGANISATIONS.filter((org) => org.state.kind === 'pending').length
+  const [state, reload] = useOrganisations()
+
+  if (state.status === 'loading') return <Loading />
+  if (state.status !== 'ready') return <LoadError onRetry={reload} />
+
+  const orgs = state.data
+  const pendingCount = orgs.filter((org) => org.state.kind === 'pending').length
+
+  if (orgs.length === 0) {
+    return (
+      <>
+        <h1 className="font-mono text-3xl leading-tight md:text-4xl">{t('home.emptyTitle')}</h1>
+        <p className="mt-3 text-muted">{t('home.emptyText')}</p>
+        <div className="mt-8">
+          <ScanPanel onFinished={reload} />
+        </div>
+      </>
+    )
+  }
 
   return (
     <>
       <h1 className="font-mono text-3xl leading-tight md:text-4xl">
-        {t('home.title', { count: ORGANISATIONS.length })}
+        {t('home.title', { count: orgs.length })}
       </h1>
       <p className="mt-3 text-muted">{t('home.subtitle', { count: pendingCount })}</p>
 
@@ -29,7 +49,7 @@ export function HomePage() {
             </tr>
           </thead>
           <tbody>
-            {ORGANISATIONS.map((org, index) => (
+            {orgs.map((org, index) => (
               <tr key={org.id} className="border-b border-border">
                 <td className="py-3 pr-3 font-mono text-muted">{String(index + 1).padStart(2, '0')}</td>
                 <td className="py-3 pr-3 font-medium">
@@ -37,7 +57,7 @@ export function HomePage() {
                     {org.site}
                   </Link>
                 </td>
-                <td className="py-3 pr-3 text-muted">{t(`types.${org.type}`)}</td>
+                <td className="py-3 pr-3 text-muted">{t(`findings:categories.${org.type}`)}</td>
                 <td className="py-3 pr-3 font-mono tabular-nums">{org.risk}</td>
                 <td className="py-3 text-right">
                   {org.state.kind === 'todo' ? (
