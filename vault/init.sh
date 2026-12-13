@@ -1,7 +1,6 @@
 #!/bin/sh
-# One-shot Vault bootstrap, run by the "vault-init" compose service.
-# Idempotent: safe to run at every "docker compose up".
-set -eu
+
+set -eu # Le script s'arrête si une commande échoue ou si une variable n'est pas définie
 umask 077
 
 STATE_DIR=/vault/state
@@ -10,9 +9,9 @@ ENV_FILE=/vault/.env
 UNSEAL_KEY_FILE="$STATE_DIR/unseal_key"
 ROOT_TOKEN_FILE="$STATE_DIR/root_token"
 
-# Value of a KEY=value line of the .env file (surrounding quotes removed).
+# récupère et print la valeur d'une variable d'env à partir de son nom
 env_value() {
-  value=$(grep -E "^$1=" "$ENV_FILE" | head -n 1 | cut -d= -f2- \
+  value=$(grep -E "^$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- \
     | sed -e "s/^[\"']//" -e "s/[\"']\$//")
   if [ -z "$value" ]; then
     echo "$1 is missing in .env" >&2
@@ -21,23 +20,13 @@ env_value() {
   printf '%s' "$value"
 }
 
-# One field of "vault status" (Initialized or Sealed); empty if unreachable.
+# récupère et print la valeur d'un champ de vault status à partir de son nom
 status_field() {
   vault status 2>/dev/null | awk -v field="$1" '$1 == field { print $2 }'
 }
 
-echo "Waiting for Vault..."
-tries=0
-until [ -n "$(status_field Initialized)" ]; do
-  tries=$((tries + 1))
-  if [ "$tries" -ge 60 ]; then
-    echo "Vault is unreachable" >&2
-    exit 1
-  fi
-  sleep 1
-done
-
-# 1. Initialize (first start only). Keys go to a private volume, never to the logs.
+# initialise vault si pas encore fait
+# génère une clé de dévérouillage et un token root, et les stocke dans des fichiers
 if [ "$(status_field Initialized)" = "false" ]; then
   echo "Initializing Vault..."
   vault operator init -key-shares=1 -key-threshold=1 > "$STATE_DIR/init.out"
@@ -46,28 +35,30 @@ if [ "$(status_field Initialized)" = "false" ]; then
   rm -f "$STATE_DIR/init.out"
 fi
 
+# vérifie que les fichiers de clés existent et ne sont pas vides
 if [ ! -s "$UNSEAL_KEY_FILE" ] || [ ! -s "$ROOT_TOKEN_FILE" ]; then
   echo "Vault is initialized but its keys are missing." >&2
-  echo "Remove the vault_data and vault_state volumes to start over." >&2
   exit 1
 fi
 
-# 2. Unseal (needed at every Vault restart).
+# dévérouille vault si nécessaire
 if [ "$(status_field Sealed)" = "true" ]; then
   echo "Unsealing Vault..."
   vault operator unseal "$(cat "$UNSEAL_KEY_FILE")" > /dev/null
 fi
 
+# une variable exportée est transmise aux sous-processus, ce qui permet à vault d'utiliser le token root pour les commandes suivantes
 VAULT_TOKEN=$(cat "$ROOT_TOKEN_FILE")
 export VAULT_TOKEN
 
-# 3. Enable the KV v2 engine and the AppRole method (only if missing).
+# liste les secrets et active le moteur de secrets kv-v2 si ils n'existent pas encore
 vault secrets list | grep -q '^secret/' \
   || vault secrets enable -path=secret kv-v2 > /dev/null
+# liste les méthodes d'authentification et active AppRole si elle n'est pas encore activée
 vault auth list | grep -q '^approle/' \
   || vault auth enable approle > /dev/null
 
-# 4. Copy the secrets of .env into Vault (.env stays the source of truth).
+# Copie les secrets du backend depuis le fichier .env dans le moteur de secrets kv-v2 de Vault
 JWT_SECRET=$(env_value JWT_SECRET)
 TOTP_ENCRYPTION_KEY=$(env_value TOTP_ENCRYPTION_KEY)
 GOOGLE_CLIENT_ID=$(env_value GOOGLE_CLIENT_ID)
@@ -78,16 +69,17 @@ vault kv put secret/transcendence/backend \
   GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" \
   GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" > /dev/null
 
-# 5. Policy + AppRole: the backend can only read its own secrets.
+# Donne au backend l'accès en lecture aux secrets du moteur kv-v2 de Vault
 vault policy write backend-read - > /dev/null <<'EOF'
 path "secret/data/transcendence/backend" {
   capabilities = ["read"]
 }
 EOF
+# Crée un rôle AppRole pour le backend avec la politique backend-read et des durées de vie pour le token
 vault write auth/approle/role/backend \
   token_policies=backend-read token_ttl=1h token_max_ttl=4h > /dev/null
 
-# 6. Hand the AppRole credentials to the backend through a shared volume.
+# Récupère le role_id et le secret_id du rôle AppRole et les stocke dans des fichiers pour que le backend puisse les utiliser
 vault read -field=role_id auth/approle/role/backend/role-id > "$CREDS_DIR/role_id"
 vault write -f -field=secret_id auth/approle/role/backend/secret-id > "$CREDS_DIR/secret_id"
 chmod 644 "$CREDS_DIR/role_id" "$CREDS_DIR/secret_id"

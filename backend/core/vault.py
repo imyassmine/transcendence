@@ -3,7 +3,7 @@ from pathlib import Path
 
 import httpx
 
-# KV v2: the API path contains "data/" (the CLI hides it).
+
 LOGIN_PATH = "/v1/auth/approle/login"
 SECRET_PATH = "/v1/secret/data/transcendence/backend"
 CREDENTIALS_DIR = Path("/run/vault")
@@ -22,8 +22,8 @@ def read_backend_secrets() -> dict[str, str]:
             "role_id": (CREDENTIALS_DIR / "role_id").read_text().strip(),
             "secret_id": (CREDENTIALS_DIR / "secret_id").read_text().strip(),
         }
-    except (KeyError, OSError) as exc:
-        raise VaultError(f"cannot read Vault credentials: {exc}") from None
+    except (KeyError, OSError) as e:
+        raise VaultError(f"cannot read Vault credentials: {e}") from None
 
     try:
         with httpx.Client(base_url=addr, timeout=TIMEOUT_SECONDS) as client:
@@ -35,5 +35,5 @@ def read_backend_secrets() -> dict[str, str]:
             )
             response.raise_for_status()
             return response.json()["data"]["data"]
-    except (httpx.HTTPError, KeyError, ValueError) as exc:
-        raise VaultError(f"cannot read secrets from Vault: {exc}") from exc
+    except (httpx.HTTPError, KeyError, ValueError) as e:
+        raise VaultError(f"cannot read secrets from Vault: {e}") from e

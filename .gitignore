@@ -231,5 +231,3 @@ backend/tests/test_security.py
 
 # Cookies file
 cookies.txt
-
-README.md

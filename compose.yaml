@@ -60,6 +60,11 @@ services:
     volumes:
       - ./vault/config.hcl:/vault/config/config.hcl:ro
       - vault_data:/vault/file
+    healthcheck:
+      test: ["CMD-SHELL", "vault status > /dev/null 2>&1; [ $$? -ne 1 ]"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   vault-init:
     image: hashicorp/vault:1.21.4
@@ -73,7 +78,7 @@ services:
       - vault_creds:/vault/creds
     depends_on:
       vault:
-        condition: service_started
+        condition: service_healthy
     restart: "no"
 
   waf:
