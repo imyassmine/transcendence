@@ -76,10 +76,18 @@ services:
         condition: service_started
     restart: "no"
 
+  waf:
+    image: owasp/modsecurity-crs:4.25-nginx-lts
+    environment:
+      BACKEND: http://backend:8000
+    volumes:
+      - ./waf/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
   backend:
     build: ./backend
-    ports:
-      - "127.0.0.1:8000:8000"
     volumes:
       - vault_creds:/run/vault:ro
     environment:
@@ -121,8 +129,8 @@ services:
     volumes:
       - caddy_data:/data
     depends_on:
-      backend:
-        condition: service_healthy
+      waf:
+        condition: service_started
 
 volumes:
   postgres_data:
