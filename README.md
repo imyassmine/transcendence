@@ -307,26 +307,140 @@ stays an environment variable because the PostgreSQL image needs it. `docker com
 
 ### François Laumond: erase and track
 
-- Link finder: JustDeleteMe lookup, domain normalisation, an SSRF-safe crawler,
-  web search, page verification, filtering of forum and editorial pages, and LLM
-  ranking, with a PostgreSQL cache.
-- GDPR letter API with streaming and rate limiting; erasure tracking; API keys;
-  wiring of the frontend to the real API; dataset evaluation tests.
-- **Challenges:** link finding had to be reliable, so it was measured on a
-  20-domain test set (17 of 20 confirmed) and tuned with structural URL rules.
-  To stop the LLM inventing legal text, the letter body is fixed and the LLM
-  only writes a short context paragraph. The model was tuned to run on a 16 GB
-  machine.
+**Product scope and AI module.** Everything under `backend/ia/`, exposed as
+`GET /api/v1/ia/link` and `POST /api/v1/ia/letter` (both require a logged-in
+user).
+
+**Deletion link finder.** For a domain, `LinkFinder` runs these steps and stops
+as soon as it has a confident result:
+
+1. Lookup in the JustDeleteMe dataset (`ia/links/data/jdm_sites.json`). A
+   direct or settings page with a probability of 0.80 or more is returned
+   without any further work.
+2. Otherwise an SSRF-safe crawler (`SafeFetcher`) explores the site and
+   collects candidate pages and privacy contact emails.
+3. If no candidate is confident, web search through SearXNG.
+4. Every candidate page is fetched and checked: soft 404s, login walls and
+   blocked responses are detected, and forum, editorial, job and product pages
+   are penalised by structural URL rules.
+5. If several links remain, the local LLM picks the best one and adds a small
+   bonus to its probability.
+
+The result has a kind (`direct`, `settings`, `help`, `privacy` or `none`), a
+probability, a `verified` flag, the source and, when found, a contact email.
+Results are cached in the `deletion_links` table (30 days by default,
+`refresh=true` forces a new search). A per-domain lock and a semaphore (3
+searches at once) avoid duplicated work. Domains are normalised first, and
+invalid ones get a `422`.
+
+**GDPR letters.** `POST /ia/letter` builds an article 17 letter in French. The
+legal text is a fixed template with the grounds chosen by the user
+(withdrawn consent, objection, no longer needed, unlawful processing), plus
+articles 12, 19 and 77. The LLM only writes one short context paragraph, which
+is checked before use: no legal vocabulary, no placeholders, no invented
+numbers or articles, 40 to 700 characters. If the check fails or Ollama is
+unavailable, the letter is still produced from the template alone
+(`generated_by: "template"`). The answer is streamed as server-sent events
+(`stream=true`, default) or returned at once. If no recipient is given, the
+contact email is searched with the same finder and cached. Generating a letter
+creates a notification. Limits per user: 10 letters per minute and 60 link
+searches per minute (`IA_LETTER_RATE_PER_MIN`, `IA_LINK_RATE_PER_MIN`),
+answered with `429` and `Retry-After`.
+
+**Erasure tracking.** `POST /api/v1/organisations/{id}/request` records
+`requested_at`, and `POST /api/v1/organisations/{id}/erased` records
+`erased_at`. Confirming an erasure that was never requested returns `409`. Both
+calls are idempotent and only reach the user's own organisations. The
+requests page of the frontend is built on these two fields.
+
+**API keys.** `GET`, `POST` and `DELETE /api/v1/api-keys`. A key looks like
+`tr_...` (192 random bits) and is shown only once at creation. Only its SHA-256
+hash and a 7-character prefix are stored. Sending it in the `X-API-Key` header
+authenticates as its owner on every protected route. A user can have at most 20
+keys, and `last_used_at` is updated at most once a minute.
+
+**Frontend wiring and tests.** The pages written with mock data (organisations,
+requests, letters, API keys, profile, onboarding, orbit) now use the real API,
+with loading and error states. Backend tests cover the finder (dataset,
+crawler, domains, parsing), the API, the erasure and account routes. An
+evaluation (`tests/test_eval.py`, excluded from the default run) measures link
+finding on a fixed test set with a cached search.
+
+**Challenges.**
+- Link finding had to be reliable. It was measured on a 20-domain test set (17
+  of 20 confirmed) and tuned with structural URL rules (contact pages, forums,
+  editorial pages, language variants) instead of leaving everything to the LLM.
+- The LLM must not invent legal text. The letter body is fixed, the LLM writes
+  one checked paragraph, and the template is the fallback.
+- A 7B model on a 16 GB machine: one loaded model, one request at a time, a
+  4096-token context and a 30-minute keep-alive in `compose.yaml`, plus the
+  limits on parallel searches.
+
+**Known limitations.** Link finding depends
+on SearXNG and on sites accepting automated requests: when a result is not
+confident, the interface shows it as a suggestion. Rate limits are kept in
+memory and reset when the backend restarts.
 
 ### Morgane Simon-Provo: frontend and design
 
-- Pages and layout (login, sign-up, onboarding, orbit view, organisations,
-  requests, profile, dashboard, search, API keys, notifications), sidebar,
-  light and dark theme, reusable UI components, privacy, terms and 404 pages.
-- i18n in English, French and Spanish with a language switcher.
-- **Challenges:** replacing mock data with the real API, keeping the three
-  translations complete and in sync, and consuming the streamed letter response
-  in the browser.
+**Task coordination.** Split the work across the planning board and kept the
+branches and pull requests organised.
+
+**Frontend structure** (`frontend/`: React 19, TypeScript, Vite, React Router,
+Tailwind CSS v4). `RequireAuth` calls `GET /auth/me` and redirects signed-out
+users to `/welcome`; the user is then shared with every page through the router
+context. `utils/api.ts` is a small `fetch` wrapper with `credentials: 'include'`
+and a typed `ApiError`: the session lives in an `HttpOnly` cookie, so no token
+is ever readable from JavaScript. The `useLoaded` hook gives every page the same
+`loading | error | missing | ready` states, with a retry button. In production
+Caddy serves the built files and sends `/api/*` to the WAF.
+
+**Design system.** A paper-and-terminal look: one red accent, thin borders,
+monospace titles. Colours are CSS tokens (`bg`, `surface`, `fg`, `muted`,
+`border`, `accent`, `success`, `warning`) with a light and a dark value, exposed
+to Tailwind through `@theme`. A script in `index.html` applies the saved theme
+before the first paint (no flash); without a saved choice the system preference
+is used. Ten reusable components live in `components/ui`: `Button`, `Card`,
+`TextField` (label linked to the input, `aria-invalid`, error message),
+`PageHeader`, `RiskMeter`, `StatusTag` and `DeadlineBar` (30-day legal delay),
+`LanguageSelect`, `ThemeToggle`, `GoogleButton`, `LoadState`.
+
+**Internationalisation.** i18next with English, French and Spanish: the three
+files have exactly the same keys (268, plus 89 for the scan and analytics
+pages). The language is the saved one, else the browser's, else English. It
+updates `<html lang>`, and plurals, interpolation and dates follow it.
+
+**Pages.** Welcome (public presentation), sign-up and login (client-side
+validation: email, password strength, name length; an optional 6-digit field
+appears when the API answers `2fa required`; Google button; API errors mapped
+to translated messages), onboarding, dossier (organisation table), orbit,
+organisation sheet, requests list, request page, profile (name, 2FA setup,
+data download, account deletion with confirmation), privacy, terms and 404. The
+**orbit** is an SVG view where organisations sit on three rings by risk level
+(highest at the centre); dot size and number of tracks are computed so that any
+number of organisations fits, and each dot is keyboard-selectable. The
+**request page** reads the streamed letter (server-sent events) with
+`TextDecoderStream`, shows it as it is written, and can copy it, open it in the
+mail client (`mailto:`) or mark it as sent, which starts the 30-day deadline.
+
+**Navigation and accessibility.** Collapsible sidebar (menu drawer on mobile)
+with an unread-notifications badge, and keyboard shortcuts (`1` to `8` for the
+pages, `/` for search, `[` to collapse, `x` to log out) that are disabled while
+typing. Labels are linked to fields, errors use `role="alert"`, loading and
+streaming use `role="status"` / `aria-busy`, and focus is always visible.
+
+**Challenges.**
+- Replacing mock data with the real API without breaking the interface: the
+  front has its own `Organisation` model and one conversion function from the
+  API format.
+- Keeping the three translations complete and in sync.
+- Consuming the streamed letter in the browser: progressive display, cancelling
+  the request when leaving the page, fallback if the AI fails.
+- An orbit that stays readable whatever the number of organisations.
+
+**Known limitations.** The frontend
+has no automated tests: it is checked by `tsc` and `oxlint` (`npm run build &&
+npm run lint`). The privacy and terms pages are generic texts marked as drafts.
 
 ### Zihang Wang: notifications and Docker
 
