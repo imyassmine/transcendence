@@ -85,6 +85,7 @@ services:
     image: owasp/modsecurity-crs:4.25-nginx-lts
     environment:
       BACKEND: http://backend:8000
+      ALLOWED_METHODS: GET HEAD POST OPTIONS PUT PATCH DELETE
     volumes:
       - ./waf/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
     depends_on:
