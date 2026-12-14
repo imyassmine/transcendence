@@ -85,9 +85,9 @@ can explain it.
 
 | Member | GitHub | 42 login | Role(s) | Responsibilities |
 | --- | --- | --- | --- | --- |
-| Yassmine Abdallah | imyassmine | yassabda | Developer | Architecture of the secured stack; authentication, Google OAuth, 2FA, Vault, WAF. |
-| François Laumond | FrancoisLaumond | flaumond | Developer | Product scope; AI module (link finder, GDPR letters), erasure tracking, API keys. |
-| Morgane Simon-Provo | morganespb | mosimon | Developer | Task coordination; frontend, design style, i18n, privacy and terms pages. |
+| Yassmine Abdallah | imyassmine | yassabda | Product Owner, Developer | Architecture of the secured stack; authentication, Google OAuth, 2FA, Vault, WAF. |
+| François Laumond | FrancoisLaumond | flaumond | Product Manager, Developer | Product scope; AI module (link finder, GDPR letters), erasure tracking, API keys. |
+| Morgane Simon-Provo | morganespb | mosimon | Tech Lead, Developer | Task coordination; frontend, design style, i18n, privacy and terms pages. |
 | Zihang Wang | callmeeric5, zihang42 | ziwang | Developer | Notifications, Docker setup. |
 
 The "Find and score" part (Gmail scan, scoring, analytics, search, export) was
